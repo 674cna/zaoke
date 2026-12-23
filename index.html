@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>每日早課</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="每天早上唸誦用的早課 app，可離線使用。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="每日早課">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3efe4" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1b2a34" media="(prefers-color-scheme:dark)">
+<style>@font-face{font-family:"LXGW WenKai TC";src:url(fonts/wenkai.woff2) format("woff2");font-display:swap}@font-face{font-family:"Noto Serif TC";font-weight:700;src:url(fonts/serif.woff2) format("woff2");font-display:swap}</style>
+<style>
+:root{color-scheme:light dark;--head:light-dark(#c7ccbf,#2b404d);--btn:light-dark(#9aaba0,#4a6970);--onbtn:light-dark(#1d303c,#fff);--mark:light-dark(#4a6970,#9aaba0);--bg:light-dark(#f3efe4,#1b2a34);--ink:light-dark(#2f4858,#f3efe4);--soft:light-dark(#4a6970,#b3c0b7);--line:light-dark(#c7ccbf,#42596a);
+--kai:"LXGW WenKai TC","Kaiti TC","BiauKai",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,p{margin:0}h1,h2{font-family:var(--kai);font-weight:700;line-height:1.15;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+[hidden]{display:none!important}
+.in{max-width:680px;margin:auto;padding-inline:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 首頁 */
+/* 首頁：米白底、青藍線條、雙線框按鈕（圖檔是去背線稿，深淺色都能用） */
+#home{--cu:light-dark(#4a6970,#c7ccbf);min-height:100%;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--cu)}
+#home img{display:block;height:auto;filter:var(--glow)}
+:root{--glow:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--glow:brightness(0) invert(.79)}}:root[data-theme=dark]{--glow:brightness(0) invert(.79)}
+#home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hero{width:100%;max-width:560px;padding:12px 6px 0}
+#cards{display:flex;flex-wrap:wrap;justify-content:center;gap:11px;width:100%;padding:14px 24px 0}
+.card{position:relative;display:grid;grid-template-columns:46px 1fr 20px;gap:16px;align-items:center;width:100%;max-width:340px;height:64px;padding:0 20px;border:1.5px solid light-dark(#6f8a87,#9aaba0);border-radius:17px;color:var(--cu);text-decoration:none}
+.card::before{content:"";position:absolute;inset:4px;border:1px solid #9aaba0;border-radius:12px;opacity:.6;pointer-events:none}
+.card:active{background:color-mix(in srgb,var(--cu) 14%,transparent)}
+.card svg{width:46px;height:46px}.card svg:last-child{width:20px;height:20px;stroke-width:6}
+.card h2{font:700 22px/1.2 "Noto Serif TC","Songti TC",serif;white-space:nowrap}
+#day{font-size:15px;padding:12px 16px 0;color:var(--soft)}
+.sun{width:min(72%,300px);margin-top:auto;padding-top:14px}
+@media(min-width:700px){.hero{max-width:min(960px,118vh);padding:16px 20px 0}#cards{gap:16px;max-width:1080px;padding-top:20px}.card{width:calc((100% - 16px)/2);max-width:300px;height:70px}.sun{width:400px}}
+@media(min-width:960px){.card{width:calc((100% - 32px)/3);max-width:none}}
+/* 內頁 */
+.head{position:sticky;top:0;z-index:2;background:var(--head);color:var(--ink);padding-top:env(safe-area-inset-top,0px)}
+.row{display:flex;align-items:center;gap:4px;padding-top:10px}.row h1{flex:1;font-size:min(23px,5.6vw);white-space:nowrap}
+.row #view{width:60px;height:44px;border-radius:12px;font-size:16px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--mark)}
+#tools{display:flex;gap:8px;padding-top:12px}#tools span{flex:1}
+#tools button{min-width:48px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:16px}#tools #plus{font-size:21px}#tools button:disabled{opacity:.4}
+#tools #zy{padding:0 18px}#tools #zy[aria-pressed=true]{background:var(--btn);color:var(--onbtn);font-weight:700;box-shadow:none}
+.zy{display:inline-flex;align-items:center;line-height:1.7;vertical-align:middle}
+.zy i{display:flex;flex-direction:column;margin-left:.06em;color:var(--soft);font:500 .37em/1.06 "PingFang TC","Noto Sans TC",sans-serif;width:1.42em}
+.zy em{position:relative;font-style:normal;width:1em;text-align:center}.zy sup{position:absolute;left:.5em;top:-.22em;font-size:1.75em;line-height:1}
+.zy .lt{height:.42em;font-size:1.7em;width:.6em;line-height:1}
+#steps{display:flex;gap:6px;padding-block:8px 12px}#steps:empty{padding-block:0 10px}
+#steps button{flex:1;padding:0 2px;border-radius:12px;font-size:15px;background:light-dark(#f3efe466,#ffffff1f);white-space:nowrap}
+#steps button[aria-current]{background:#f3efe4;color:#2f4858;font-weight:700}
+.text{font-family:var(--kai);font-size:var(--fs,24px);line-height:1.85;padding-block:20px 36px;text-align:center}
+.text h2{font-size:1.1em;margin-bottom:.2em}.text h3{font-size:1em;line-height:1.4;margin:1.9em 0 .5em;color:var(--mark)}.text small+h3{margin-top:.4em}.text small{display:block;font-size:16px;color:var(--soft);margin-bottom:1em}
+.text p .w{display:inline-block;text-wrap:balance;margin-inline:.12em}.text p+p{margin-top:.1em}.text .gap{height:1em}
+.text input{font:inherit;font-weight:700;color:inherit;width:6em;max-width:100%;text-align:center;border:0;border-bottom:2px solid var(--mark);border-radius:0;background:none;padding:0}
+.text input::placeholder{color:var(--soft);font-weight:400;font-size:.75em}
+.text section+section{margin-top:44px;padding-top:36px;border-top:1.5px solid var(--line)}
+.cnt{display:flex;justify-content:center;gap:10px;margin-top:24px;font:16px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.cnt button{min-height:54px;border-radius:14px;padding:0 16px;box-shadow:inset 0 0 0 1.5px var(--line);touch-action:manipulation}.cnt button:disabled{opacity:.35}
+.cnt .add,.fin{background:var(--btn);color:var(--onbtn);font-weight:700;font-size:19px;min-width:170px}.cnt .add:disabled{opacity:1;background:none;color:var(--ink)}
+.fin{width:100%;min-height:60px;border-radius:16px;margin-top:44px;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.opts{display:flex;gap:8px;margin:14px auto 24px;max-width:420px;font:16px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.opts button{flex:1;padding:0;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line)}.opts [aria-pressed=true]{background:var(--btn);color:var(--onbtn);font-weight:700;box-shadow:none}
+.text #find{display:block;width:100%;min-height:48px;margin:-6px 0 14px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;font:400 16px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;text-align:left;-webkit-appearance:none}.text #find::placeholder{font-size:16px}
+.text small{text-wrap:balance}
+.angels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font:14px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.angels a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px 12px;border-radius:16px;background:var(--c);color:var(--on);box-shadow:inset 0 0 0 1px light-dark(#9aaba0,#6f8a87);text-decoration:none;text-align:center}
+.angels svg{width:46px;height:46px;stroke-width:2.4}
+.angels b{font:700 17px/1.35 var(--kai)}.angels u{text-decoration:none;display:inline-block;text-wrap:balance}.angels i{font-style:normal;margin-top:auto;padding-top:2px}
+.text .acat+.acat{margin-top:22px;padding:0;border:0}.text .acat h3{font:700 17px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;text-align:left;margin:0 0 8px;color:var(--ink)}
+.abig{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--head)}.abig svg{width:54px;height:54px}
+.tags{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 18px;padding:0;font:15px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}.tags li{padding:4px 12px;border-radius:99px;border:1px solid var(--line);color:var(--soft)}
+@media(min-width:620px){.angels{grid-template-columns:repeat(3,minmax(0,1fr))}.angels svg{width:58px;height:58px}.angels b{font-size:20px}}
+.text .how{font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:color-mix(in srgb,var(--btn) 22%,transparent);border-radius:12px;padding:10px 14px;margin:0 auto 1.4em;max-width:420px;text-wrap:balance}
+.text .alt{font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--soft);margin-top:28px}
+.rows{display:grid;gap:12px;text-align:left;font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.rows svg{grid-row:1/4;width:46px;height:46px;stroke-width:2.4;color:var(--mark)}.rows b,.rows span,.rows i{grid-column:2}
+.rows a{position:relative;display:grid;grid-template-columns:46px 1fr;column-gap:16px;row-gap:4px;align-items:center;padding:16px 40px 16px 16px;border:1.5px solid light-dark(#6f8a87,#9aaba0);border-radius:17px;color:var(--soft);text-decoration:none}
+.rows a::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.rows b{font:700 21px/1.3 "Noto Serif TC","Songti TC",serif;color:var(--ink)}.rows i{font-style:normal;font-weight:700;color:var(--ink)}
+.day5{border:1.5px solid light-dark(#6f8a87,#9aaba0);border-radius:17px;text-align:left}
+.day5>div{display:flex;align-items:center;gap:12px;padding:11px 14px 11px 18px}.day5>div+div{border-top:1px solid var(--line)}
+.day5 section{flex:1;font-size:1.05em;font-weight:700;line-height:1.45}.day5 .w{margin-inline:0}.day5 .wh{font-size:15px;line-height:1.45;color:var(--ink)}.day5 .ef{color:var(--soft);font-size:14px}
+.day5 button{flex:none;width:58px;height:58px;border-radius:50%;border:1.5px solid var(--mark);font:16px/1 -apple-system,"PingFang TC",sans-serif;touch-action:manipulation;padding:0;display:grid;grid-auto-flow:column;place-content:center;align-items:baseline}
+.day5 button b{font-size:22px}.day5 .ok{background:var(--btn);border-color:transparent;color:var(--onbtn);align-items:center}.day5 .ok svg{width:30px;height:30px;stroke-width:5}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:620px){.pics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pic{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;aspect-ratio:4/5;padding:16px 12px 12px;border-radius:17px;background:var(--p);color:light-dark(#1d303c,#f3efe4)}
+.pic svg{width:54px;height:54px;stroke-width:1.8;flex:none;opacity:.8}.pic b{font:700 19px/1.5 var(--kai);white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-wrap:balance;overflow:hidden;overflow-wrap:anywhere}
+.pic span{font:14px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;min-height:1.3em}
+.t0{--p:light-dark(#c7ccbf,#354f5e)}.t1{--p:light-dark(#b1bcb0,#3f5c67)}.t2{--p:light-dark(#dddfd2,#2b404d)}.t3{--p:light-dark(#9aaba0,#4a6970)}
+.newpic{width:100%;min-height:60px;margin-top:16px;border:1.5px dashed var(--mark);border-radius:17px;font:700 17px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.text .wh{font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--soft)}
+.say{font-size:1.4em;font-weight:700;line-height:1.7}.say.long{font-size:1em;font-weight:400;line-height:1.85;margin-block:8px}
+.ed{margin-top:8px;font:15px/1 inherit;font-size:15px;text-decoration:underline;color:var(--soft);padding:0 16px}
+.bk{margin-top:28px;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--soft);text-align:left}.bk summary{min-height:44px;padding-block:10px;cursor:pointer}
+.bk button,.pick button{min-height:44px;padding:0 18px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
+.form{display:grid;gap:18px;text-align:left;font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}.form label{display:grid;gap:6px;font-weight:600}
+.text .form input,.text .form textarea,.bk textarea{width:100%;max-width:none;padding:12px 14px;border:1.5px solid var(--mark);border-radius:12px;background:none;color:var(--ink);font:400 17px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;text-align:left}
+.bk textarea{margin-block:12px 8px;font-size:16px}.text .form input::placeholder,.form textarea::placeholder,.bk textarea::placeholder{font-size:16px;color:var(--soft);font-weight:400}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:-8px}.form .fin{margin-top:6px}.del{color:light-dark(#9a3b34,#f0a39c);font-size:16px}
+#steps{overflow-x:auto}#steps button{flex:1 0 auto;min-width:44px}
+.wait{color:var(--soft);font-size:18px}
+.empty{color:var(--soft)}
+#bar{flex:none;border-top:1px solid var(--line)}
+#fill{height:5px;background:var(--mark);width:0;transition:width .25s}
+#bar .in{display:flex;gap:10px;padding-block:10px}
+#bar button{border-radius:16px;min-height:66px}
+#back{width:76px;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}#back:disabled{opacity:.35}
+#go{flex:1;background:var(--btn);color:var(--onbtn);line-height:1.3;touch-action:manipulation}#go:active{filter:brightness(.88)}
+#go b{display:block;font-size:22px}#go span{font-size:14px}
+/* 頁籤 */
+nav{flex:none;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;overflow-x:auto;max-width:680px;margin:auto}
+nav a{flex:1 0 56px;display:grid;justify-items:center;align-content:center;gap:2px;height:68px;color:var(--soft);text-decoration:none;font-size:15px;white-space:nowrap}
+nav svg{width:32px;height:32px;stroke-width:2.8}
+nav a[aria-current]{background:var(--head);color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<main id="main">
+  <section id="home">
+    <h1>每日早課</h1>
+    <picture style="display:contents"><source media="(min-width:700px)" srcset="img/hero-wide.webp"><img class="hero" src="img/hero-phone.webp" alt="合掌的天使與蓮花座上的佛陀"></picture>
+    <div id="cards"></div>
+    <p id="day"></p>
+    <img class="sun" src="img/sun.webp" alt="">
+  </section>
+  <section id="page" hidden>
+    <div class="head"><div class="in">
+      <div class="row"><h1 id="pt"></h1><button id="view"></button></div>
+      <div id="steps"></div>
+    </div></div>
+    <div class="in" id="tools"><button id="zy">注音</button><span></span><button id="minus" aria-label="縮小字級">小</button><button id="plus" aria-label="放大字級">大</button></div>
+    <div class="in text" id="body"></div>
+  </section>
+</main>
+<div id="bar" hidden><div id="fill"></div><div class="in"><button id="back">退一遍</button><button id="go"></button></div></div>
+<nav aria-label="早課頁籤"><div id="tabs"></div></nav>
+<script src="zhuyin.js"></script>
+<script>
+{
+// 早課資料：一頁一筆。steps 是依序唸的段落：tab 段落頁籤、h 標題、n 遍數、opts 可選的遍數、text 內容（換行照原樣，「# 」開頭是小標，{name} 這類是可填欄位，見 FIELDS）
+const PAGES=[
+ {id:'zhunti',tab:'準提咒',title:'準提咒',color:'#4a6970',steps:[
+  {tab:'啟請偈',h:'啟請偈',n:1,text:`稽首皈依蘇悉帝
+頭面頂禮七俱胝
+我今稱讚大準提
+惟願慈悲垂加護`},
+  {tab:'準提神咒',h:'準提神咒',n:21,opts:[7,21,49,108],text:`南無颯哆喃
+三藐三菩陀 俱胝喃
+怛姪他 唵
+折隸主隸 準提 娑婆訶`},
+  {tab:'迴向文',h:'迴向文',n:1,text:`我以虔誠之心，
+禮敬一切圓滿覺悟諸佛。
+
+祈願準提佛母
+以慈悲與智慧護念我，
+幫助我清淨身心、遠離無明、化解障礙。
+
+願我具備足夠的智慧
+面對人生的課題，
+讓一切善念、善行與善願得以圓滿成就。`}],
+  icon:'<path d="M32 14c8 8 9 22 0 34-9-12-8-26 0-34Z"/><path d="M25 25c-4-4-7-5-10-5-1 13 5 23 17 28M39 25c4-4 7-5 10-5 1 13-5 23-17 28"/><path d="M15 32c-5-1-8 0-11 2 5 10 14 15 28 14M49 32c5-1 8 0 11 2-5 10-14 15-28 14"/><path d="M25 48c1 4 4 6 7 8 3-2 6-4 7-8"/>'},
+ {id:'angel',tab:'天使',title:'天使祈禱文',color:'#2f4858',steps:[],
+  // ic 圖示，need 是卡片上的大字（什麼時候找祂），more 補充說明，how 唸的方法，kw 只給搜尋用的同義詞，text 祈禱文
+  angels:[
+   {id:'michael',ic:'<path d="M32 6 54 14v16c0 14-9 23-22 28C19 53 10 44 10 30V14Z"/><path d="m32 20 3.500 7.500 8 1-6 5.500 1.600 8L32 38l-7.100 4 1.600-8-6-5.500 8-1Z"/>',kw:'害怕 恐懼 搬家 開車 求職 壓力 小人',name:'麥可',en:'Michael',cat:'守護',need:'沒勇氣、需要保護',more:'自信、力量、安全感、出門平安、住家與財物、名聲與工作、修理東西、淨化負能量、人生方向',how:'需要的時候隨時唸，出聲或默念都可以。',text:`大天使麥可，請來到我身邊。
+請用你的光圍繞我，
+守住我的身體、心情和生活。
+當我害怕，請借我勇氣；
+當我懷疑自己，請提醒我有多堅強。
+讓我站得穩、走得安心，
+知道自己一直被保護著。
+謝謝你。`},
+   {id:'azrael',ic:'<path d="M32 54C16 43 7 34 7 23c0-8 6-13 12.500-13C25 10 29.500 13 32 18c2.500-5 7-8 12.500-8C51 10 57 15 57 23c0 11-9 20-25 31Z"/><path d="m33 18-6 9 9 6-6 10"/>',kw:'過世 往生 想念 離別 分手',name:'愛瑟瑞爾',en:'Azrael',cat:'守護',need:'失去親人、悲傷',more:'安慰、陪伴、療癒心痛、放下過去、陪別人走過悲傷',how:'不用特別準備，想唸的時候就唸，想哭就哭。',text:`大天使愛瑟瑞爾，請陪我坐一會兒。
+我的心很重，也很想念。
+請溫柔地抱住這份悲傷，
+讓我不必急著好起來。
+請幫我記得，愛沒有離開，
+思念的人仍在我心裡。
+願我一天比一天輕一點，
+也看見藏在其中的祝福。
+謝謝你。`},
+   {id:'sandalphon',ic:'<path d="M6 16h52v34H6ZM6 18l26 20 26-20"/><path d="M22 6v4M32 4v6M42 6v4"/>',kw:'歌唱 心願 許願',name:'聖德芬',en:'Sandalphon',cat:'守護',need:'祈求很急、等回應',more:'把祈禱傳達給神、音樂、唱歌、樂器',how:'把你的祈求寫進欄位，再完整唸一遍。',text:`大天使聖德芬，請收下我的祈禱：
+{wish}
+請把它帶到神的面前。
+如果還有我該做的事，
+請用我看得懂的方式告訴我。
+在等待的時候，請給我耐心，
+讓我相信這份祈求已經被聽見。
+謝謝你。`},
+   {id:'raphael',ic:'<path d="M24 8h16v16h16v16H40v16H24V40H8V24h16Z"/><path d="M14 32h9l4-7 6 14 5-10 2 3h10"/>',kw:'健康 開刀 看醫生 寵物 累 出國',name:'拉斐爾',en:'Raphael',cat:'身心',need:'生病、沒有力氣',more:'療癒自己或家人、療癒動物、疼痛、選擇醫師和療法、旅途平安、支持醫護人員',how:'替別人唸時，想像綠色的光圍繞著他。',text:`大天使拉斐爾，請把療癒的光帶給{sick}。
+願這道光
+流過每一個疲累的地方，
+帶來舒緩、休息和力氣。
+請帶領我們
+遇見合適的醫師與照顧，
+也讓身邊的人知道怎麼幫忙。
+我把擔心交出去，
+換回平靜和信心。
+謝謝你。`},
+   {id:'zadkiel',ic:'<path d="M18 38c-7 0-12-4-12-11 0-6 5-10 11-10 2-6 8-10 15-10 8 0 14 5 15 12 6 0 11 4 11 10s-5 9-11 9"/><path d="m34 28-8 13h11l-7 15"/>',kw:'煩躁 怨恨 內疚 壓力 忘記',name:'薩基爾',en:'Zadkiel',cat:'身心',need:'焦慮、生氣、放不下',more:'寬恕、慈悲、平靜、療癒回憶、考試記重點、想起重要的事',how:'覺得焦慮或生氣時，先深呼吸三次再唸。',text:`大天使薩基爾，請照顧我的心。
+我現在有氣、有怨，也有不安，
+我不想再一直抱著它們。
+請幫我把心鬆開，
+用清楚的眼光重新看這件事。
+讓我對別人多一點慈悲，
+對自己也是。
+願我放下重量，回到平靜。
+謝謝你。`},
+   {id:'jophiel',ic:'<path d="M32 33c0-3 5-3 5 1 0 6-10 6-11-1-1-9 12-12 17-4 6 11-5 21-16 18C13 43 11 25 22 16c13-10 32-2 34 15 1 10-3 18-10 23"/>',kw:'打掃 收納 美容 負面 煩 壓力 失眠',name:'約菲爾',en:'Jophiel',cat:'身心',need:'思緒亂、靜不下來',more:'正面想法、內在平靜、靈感、感恩、變美、照顧自己、整理家裡和辦公室、居家風水',how:'想像深粉紅色的光包圍自己，頭頂有一道黃光照下來。',text:`大天使約菲爾，請照亮我的思緒。
+把混亂的念頭一個一個理順，
+讓批評的聲音安靜下來。
+請幫我看見眼前的美好，
+用愛去想，用愛去說。
+願我說出來的話真誠又溫柔，
+也更清楚自己為什麼在這裡。
+謝謝你。`},
+   {id:'chamuel',ic:'<circle cx="27" cy="27" r="19"/><path d="m41 41 16 16"/><path d="M27 37c-6-4-10-8-10-12 0-6 7-7 10-2 3-5 10-4 10 2 0 4-4 8-10 12Z"/>',kw:'遺失 不見 愛情 另一半 桃花',name:'夏彌爾',en:'Chamuel',cat:'人際',need:'找東西、找關係',more:'失物、感情、安心、心裡的平靜',how:'閉上眼睛，想像淡綠色的光，再想像粉紅色的光進到心裡。',text:`大天使夏彌爾，請幫我找到{lost}。
+在神的眼中，沒有什麼真正遺失，
+請把方向指給我看。
+先讓我的心安定下來，
+放下難過、著急和生氣。
+該回來的，請讓它回來；
+該遇見的，請讓我們遇見。
+謝謝你。`},
+   {id:'raguel',ic:'<path d="M6 10h34v24H22l-9 9v-9H6Z"/><path d="M46 22h12v24h-6v9l-9-9H26v-5"/><path d="M15 19h16M15 26h10"/>',kw:'夫妻 同事 朋友 家人 溝通 婆媳',name:'拉貴爾',en:'Raguel',cat:'人際',need:'吵架、想更親近',more:'和好、和諧、化解誤會、友情、互相原諒',how:'想像你和對方一起被淡藍色的光圍繞。',text:`大天使拉貴爾，請來到我和{other}之間。
+請幫我們放下想贏的心，
+聽見對方真正想說的話。
+讓誤會有機會說開，
+讓我們找到彼此都舒服的做法。
+願這段關係多一點平和，
+多一點體諒。
+謝謝你。`},
+   {id:'metatron',ic:'<circle cx="32" cy="34" r="20"/><circle cx="25" cy="32" r="1"/><circle cx="39" cy="32" r="1"/><path d="M24 41c4 5 12 5 16 0M32 14c-5-2-4-9 1-9 4 0 4 5 1 5M12 32c-5-2-7 7 0 8M52 32c5-2 7 7 0 8"/>',kw:'小孩 兒子 女兒 過動 冥想',name:'麥達昶',en:'Metatron',cat:'人際',need:'孩子需要幫忙',more:'專注、情緒、敏感的孩子、引導與教養、淨化身心、和神更靠近',how:'把孩子的名字填進去再唸。',text:`大天使麥達昶，請守護{kid}。
+請看見這個孩子的辛苦，
+也看見他的好。
+請帶領我們找到適合他的方法，
+遇見懂他的老師和醫師。
+請給我耐心和勇氣，
+為他做對的決定。
+願他安心長大，喜歡自己。
+謝謝你。`},
+   {id:'haniel',ic:'<rect x="23" y="5" width="18" height="32" rx="9"/><path d="M14 28c0 11 8 18 18 18s18-7 18-18M32 46v12M22 58h20M23 16h7M23 24h7"/>',kw:'簡報 演講 月經 自卑 求職',name:'漢尼爾',en:'Haniel',cat:'工作',need:'上台、面試、約會',more:'優雅、魅力、穩住自己、接納自己和別人、女性身心、培養直覺',how:'先把這次的場合填進去，出發前唸。',text:`大天使漢尼爾，我就要面對{event}了。
+請讓我從容、優雅，
+穩穩地做自己。
+願我說的話溫暖又清楚，
+願見到我、聽我說話的人，
+都感受到善意和祝福。
+不管結果如何，
+我都為自己感到驕傲。
+謝謝你。`},
+   {id:'gabriel',ic:'<path d="m10 54 4-15L42 11c3-3 8-3 11 0s3 8 0 11L25 50ZM37 16l11 11M14 39l11 11"/><path d="M36 56h20"/>',kw:'小孩 懷孕 文案 企劃 溝通 演講',name:'加百列',en:'Gabriel',cat:'工作',need:'創作、寫作、提案',more:'靈感、表達、持續的動力、教養孩子、孩子的人生方向、清楚的訊息、老師和傳訊者',how:'開始動手之前先唸。',text:`大天使加百列，我要開始創作了。
+請打開我的靈感，
+讓想法順順地流進來。
+請幫我把心裡的感覺，
+變成別人看得懂的文字和畫面。
+累的時候給我力氣，
+卡住的時候給我新的角度。
+願這份作品帶給人好的影響。
+謝謝你。`},
+   {id:'uriel',ic:'<path d="M23 44c0-6-10-10-10-22a19 19 0 0 1 38 0c0 12-10 16-10 22ZM24 51h16M27 58h10M32 44V30M26 25l6 5 6-5"/>',kw:'選擇 工作 讀書 學習',name:'烏列爾',en:'Uriel',cat:'工作',need:'要做決定、看不清楚',more:'智慧、釐清狀況、好點子、讀書考試、專心、洞察力',how:'把正在煩惱的事填進去再唸。',text:`大天使烏列爾，請用智慧的光照著這件事：
+{doubt}
+請讓我看見
+還沒注意到的地方，
+分得清什麼是事實，什麼是擔心。
+請把我需要的資訊帶到眼前。
+讓我相信自己的判斷，
+做出不後悔的選擇，
+並且一步一步做到。
+謝謝你。`},
+   {id:'jeremiel',ic:'<circle cx="32" cy="32" r="25"/><path d="m43 21-7 15-15 7 7-15Z"/><path d="M32 7v5M32 52v5M7 32h5M52 32h5"/>',kw:'迷惘 不安 焦慮 作夢',name:'耶利米爾',en:'Jeremiel',cat:'方向',need:'擔心未來',more:'看清方向、安心改變、回顧人生、夢境與預感、靈感',how:'對未來有疑問時唸，唸完安靜坐一下。',text:`大天使耶利米爾，我對未來有些害怕。
+請接住這些還沒發生的擔心，
+讓我回到今天。
+請讓我看清楚接下來的方向，
+知道哪些該改變，哪些可以等。
+把下一步指給我看就好，
+我願意慢慢走。
+謝謝你。`},
+   {id:'ariel',ic:'<path d="M32 58V28M32 40C16 41 9 33 8 18c15 0 24 7 24 22ZM32 32c0-14 8-22 24-23 0 15-8 23-24 23Z"/><path d="M18 58h28"/>',kw:'金錢 錢 經濟 寵物 動物 環保',name:'亞列爾',en:'Ariel',cat:'方向',need:'找使命、愛護自然',more:'照顧大地、找到自己能做的事、親近大自然、得到需要的物資',how:'在戶外唸很適合，尤其是靠近水邊的地方。',text:`大天使亞列爾，請帶我靠近大自然。
+讓我聽見風、水和土地的聲音，
+也記得自己是其中的一份子。
+請告訴我，我能為這片土地做什麼。
+請為我打開一條清楚的路，
+帶來需要的資源和夥伴。
+願我做的每件小事，
+都是對世界的照顧。
+謝謝你。`},
+   {id:'raziel',ic:'<path d="M44 42A22 22 0 1 1 28 10a18 18 0 0 0 16 32Z"/><path d="M47 8c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10Z"/>',kw:'靈性 冥想 修行',name:'拉吉爾',en:'Raziel',cat:'方向',need:'想懂靈性的道理',more:'領悟、放下舊的限制、靈性覺察、放下前世的恐懼、宇宙的智慧、平靜',how:'找安靜的地方，閉眼深呼吸，想像彩虹色的光。一次問一個問題。',text:`大天使拉吉爾，請打開我的心。
+有些道理我還不明白，
+請用我能懂的方式教我。
+請幫我放下太緊的想法，
+留一點空間給新的理解。
+我安靜下來，願意聽。
+願我領悟到的，
+都能用在每天的生活裡。
+謝謝你。`}],
+  icon:'<ellipse cx="32" cy="14" rx="11" ry="3.6"/><path d="M28 50c1-14-6-20-14-23C8 25 5 22 3 18c-1 8 2 13 7 15-3 0-5 0-6-1 1 6 5 9 10 9-2 1-4 1-5 1 3 5 8 6 12 4M36 50c-1-14 6-20 14-23 6-2 9-5 11-9 1 8-2 13-7 15 3 0 5 0 6-1-1 6-5 9-10 9 2 1 4 1 5 1-3 5-8 6-12 4"/>'},
+ {id:'heart-sutra',tab:'心經',card:'心經',title:'般若波羅蜜多心經',color:'#4a6970',steps:[
+  {tab:'前禱文',h:'念經前的前禱文',n:1,text:`恭請南無觀世音菩薩慈悲作主
+恭請南無觀世音菩薩慈悲作主
+恭請南無觀世音菩薩慈悲作主
+
+弟子 {name}
+現在要來念經，要集經
+恭請南無觀世音菩薩慈悲護持`},
+  {tab:'加倍咒',h:'加倍咒',n:1,text:`唵 桑巴拉 桑巴拉 波瑪納薩拉 瑪哈臧巴巴 吽 帕德 娑哈`},
+  {tab:'心經',h:'般若波羅蜜多心經',n:3,text:`觀自在菩薩。行深般若波羅蜜多時。
+照見五蘊皆空。度一切苦厄。
+舍利子。色不異空。空不異色。
+色即是空。空即是色。
+受想行識。亦復如是。
+舍利子。是諸法空相。
+不生不滅。不垢不淨。不增不減。
+是故空中無色。無受想行識。
+無眼耳鼻舌身意。無色聲香味觸法。
+無眼界。乃至無意識界。
+無無明。亦無無明盡。
+乃至無老死。亦無老死盡。
+無苦集滅道。無智亦無得。以無所得故。
+菩提薩埵。依般若波羅蜜多故。
+心無罣礙。無罣礙故。無有恐怖。
+遠離顛倒夢想。究竟涅槃。
+三世諸佛。依般若波羅蜜多故。
+得阿耨多羅三藐三菩提。
+故知般若波羅蜜多。
+是大神咒。是大明咒。
+是無上咒。是無等等咒。
+能除一切苦。真實不虛。
+故說般若波羅蜜多咒。即說咒曰。
+揭諦揭諦　波羅揭諦　波羅僧揭諦
+菩提薩婆訶。`},
+  {tab:'心咒',h:'《心經》心咒',n:21,text:`揭諦揭諦 波羅揭諦
+波羅僧揭諦 菩提薩婆訶`},
+  {tab:'迴向文',h:'迴向文',n:1,text:`# 大迴向
+願以此功德 莊嚴佛淨土
+上報四重恩 下濟三塗苦
+若有見聞者 悉發菩提心
+盡此一報身 同生極樂國
+# 小迴向
+願以此功德
+迴向給{who}
+累生累世之冤親債主
+以及累生累世父母
+以及{family}氏歷代祖先
+願他們離苦得樂
+往生西方極樂淨土
+# 自利利他兼顧
+我{name}，
+今日所修誦持《心經》與佛號功德，
+先願自己身心清淨，業障消除，智慧增長；
+復願迴向一切眾生，同證菩提，永離苦海。
+# 迴向給特定對象
+我{name}，
+今日所誦《心經》與佛號一心功德，
+願將此功德迴向給{target}，
+願他（她）離苦得樂、增福延壽、早日脫離一切憂惱。
+# 迴向給已故親人
+我{name}，
+以今日誦持《心經》與佛號的功德，
+迴向給亡者{late}，
+願他（她）蒙佛光加被，業障消除，早登極樂，永離生死憂苦。
+# 普迴向（給一切眾生）
+我{name}，
+今日誦持《心經》與佛號所得功德，
+普皆迴向一切眾生，
+願眾生同得智慧光明，離苦得樂，究竟解脫。`}],
+  icon:'<rect x="12" y="8" width="40" height="8" rx="2"/><rect x="12" y="48" width="40" height="8" rx="2"/><path d="M17 16v32M47 16v32M8 12h4M52 12h4M8 52h4M52 52h4M24 24h16M24 30h16M24 36h16M24 42h11"/>'},
+ {id:'more',tab:'經文',title:'其他經文',color:'#2f4858',steps:[],list:true,
+  icon:'<path d="M32 16C25 10 16 9 8 10v36c8-1 17 0 24 6 7-6 16-7 24-6V10c-8-1-17 0-24 6ZM32 16v36M8 15H4v38h22c3 0 4 3 6 3s3-3 6-3h22V15h-4M15 19c4 0 8 1 11 3M15 27c4 0 8 1 11 3M15 35c4 0 8 1 11 3M49 19c-4 0-8 1-11 3M49 27c-4 0-8 1-11 3M49 35c-4 0-8 1-11 3"/>'},
+ {id:'positive',tab:'正向',title:'每日正向開啟',color:'#4a6970',steps:[],affirm:true,
+  icon:'<path d="M18 42a14 14 0 0 1 28 0M4 42h56M12 49h40M20 56h24M32 14v8M18 18l4 7M46 18l-4 7M8 29l7 4M56 29l-7 4"/><path d="M55 8c.6 4 1.4 5 5 6-3.600 1-4.400 2-5 6-.6-4-1.400-5-5-6 3.600-1 4.400-2 5-6Z"/>'}
+];
+// 其他經文：一筆一部，ic 圖示，會出現在「其他經文」清單。more 功效、alt 音譯說明、n 預設遍數、opts 可選遍數
+const SUTRAS=[
+ {id:'golden-light',ic:'<circle cx="32" cy="32" r="14"/><path d="M52.0 32.0 57.0 32.0M49.3 42.0 55.4 45.5M42.0 49.3 44.5 53.7M32.0 52.0 32.0 59.0M22.0 49.3 19.5 53.7M14.7 42.0 8.6 45.5M12.0 32.0 7.0 32.0M14.7 22.0 8.6 18.5M22.0 14.7 19.5 10.3M32.0 12.0 32.0 5.0M42.0 14.7 44.5 10.3M49.3 22.0 55.4 18.5"/><path d="m34 23-7 10h10l-6 9"/>',name:'金光神咒',more:'護身、安定心神',n:1,opts:[1,3,7,21],text:`天地玄宗 萬氣本根
+廣修萬劫 證我神通
+三界內外 惟道獨尊
+體有金光 覆映吾身
+視之不見 聽之不聞
+包羅天地 養育群生
+受持萬遍 身有光明
+三界侍衛 五帝司迎
+萬神朝禮 役使雷霆
+鬼妖喪膽 精怪亡形
+內有霹靂 雷神隱名
+洞慧交徹 五氣騰騰
+金光速現 覆護真人
+急急如 玉皇上帝律令敕`},
+ {id:'manjushri',ic:'<path d="M32 4l5 8v28H27V12Z"/><path d="M32 12v28M18 40h28M32 40v14M28 58h8M28 54h8"/><path d="M16 30c-4-5 0-9 1-14 4 4 4 9 1 14M48 30c4-5 0-9-1-14-4 4-4 9-1 14"/>',name:'文殊菩薩心咒',more:'開智慧、考試順利、談合作或做重大決策前，念這句。',n:7,opts:[7,21,49,108],text:`嗡 阿 喇 巴 札 那 諦`,alt:'梵文音譯：Oṃ a ra pa ca na dhīḥ'},
+ {id:'yellow-jambhala',ic:'<path d="M8 28c5 2 9 2 12 0 1-9 6-14 12-14s11 5 12 14c3 2 7 2 12 0-1 14-8 22-24 22S9 42 8 28Z"/><path d="M20 28c6 5 18 5 24 0M32 4v4M18 7l2 4M46 7l-2 4M22 57h20"/>',name:'黃財神心咒',more:'藏傳佛教最受歡迎的財神咒，能聚財氣、開正財與偏財運。',n:7,opts:[7,21,49,108],text:`嗡 藏巴拉 扎聯達耶 娑哈`,alt:'藏音常見譯法亦作：嗡 贊巴拉 扎連達耶 梭哈'},
+ {id:'six-syllable',ic:'<circle cx="22.5" cy="42.5" r="4.2"/><circle cx="15.5" cy="35.5" r="4.2"/><circle cx="13.0" cy="26.0" r="4.2"/><circle cx="15.5" cy="16.5" r="4.2"/><circle cx="22.5" cy="9.5" r="4.2"/><circle cx="32.0" cy="7.0" r="4.2"/><circle cx="41.5" cy="9.5" r="4.2"/><circle cx="48.5" cy="16.5" r="4.2"/><circle cx="51.0" cy="26.0" r="4.2"/><circle cx="48.5" cy="35.5" r="4.2"/><circle cx="41.5" cy="42.5" r="4.2"/><circle cx="32" cy="47" r="5"/><path d="M32 52v3M28 61l4-6 4 6"/>',name:'六字大明咒',more:'淨化業障、轉運提氣、提升能量。',n:7,opts:[7,21,49,108],text:`嗡 嘛 呢 叭 咪 吽`,alt:'藏音亦作：嗡 瑪 尼 貝 美 吽'},
+ {id:'heart-mantra',ic:'<path d="M32 40C20 32 14 26 14 18c0-6 4-10 9-10 4 0 7 2 9 6 2-4 5-6 9-6 5 0 9 4 9 10 0 8-6 14-18 22Z"/><path d="M6 48c5-4 9-4 13 0s9 4 13 0 9-4 13 0 9 4 13 0M16 57c4-3 7-3 11 0s7 3 11 0 7-3 10 0"/>',name:'心經咒',more:'穩定情緒、清除雜念、轉化負能量，是「心亂時第一咒」。',n:7,opts:[7,21,49,108],text:`揭諦 揭諦
+波羅揭諦 波羅僧揭諦
+菩提薩婆訶`,alt:'般若波羅蜜多心經咒'}
+];
+for(const x of SUTRAS)PAGES.push({id:'more-'+x.id,parent:'more',title:x.name,color:'#2f4858',icon:x.ic,more:x.more,steps:[{tab:x.name,h:x.name,bare:true,...x}]});
+const TOP=PAGES.filter(p=>!p.parent);
+const HOME='<path d="M8 30 32 10l24 20M14 26v28h36V26M26 54V38h12v16"/>';
+const $=i=>document.getElementById(i),svg=p=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
+let rec=get('zaoke-done',{}),fs=get('zaoke-fs',24);
+const ids=()=>rec.day===today()?rec.ids:[];
+let run=get('zaoke-run',{});
+// 選過的遍數記在手機裡
+const pick=get('zaoke-n',{});
+for(const p of PAGES)for(const x of p.steps)if(x.opts?.includes(pick[p.id+x.h]))x.n=pick[p.id+x.h];
+// 每日正向開啟：內建的正向文。when 什麼時候唸、say 要唸的話、n 遍數、more 說明
+// 自己從畫面新增的存在手機裡（zaoke-my），格式一樣，多一個 g 分類名稱
+const DAILY='每天必唸';
+const AFFIRM=[
+ {id:'sleep',g:DAILY,when:'睡前，心裡默念',say:'阿彌陀佛',n:3,more:'一夜好眠，誰都吵不醒你。'},
+ {id:'go-out',g:DAILY,when:'出門前，小聲念',say:'吉祥如意',n:5,more:'一路平安順暢，不怕突發狀況。'},
+ {id:'work',g:DAILY,when:'準備幹活前，先默念',say:'諸事順利',n:7,more:'事情做得快又穩，不怕出包。'},
+ {id:'stuck',g:DAILY,when:'遇到大事卡關時，念',say:'開啟智慧',n:3,more:'頭腦清醒，決定不後悔。'},
+ {id:'upset',g:DAILY,when:'心煩意亂時，多說',say:'心平氣和',n:10,more:'火氣自然散，好事自然來。'}
+];
+const READY=TOP.filter(p=>p.steps.length||p.affirm);
+// 每頁今天唸到哪一段(s)、各段唸了幾遍(c)
+const st=p=>{if(run.day!==today())run={day:today()};const r=run[p.id]??={s:0,c:[]};r.c=p.steps.map((_,k)=>r.c[k]||0);return r};
+// 全覽模式：記住每頁選的是分段還是全覽
+let view=get('zaoke-view',{});
+const all=p=>!!(p&&view[p.id]);
+const cur=()=>{const h=location.hash.slice(1);return PAGES.findIndex(p=>p.id===h||p.angels&&h.startsWith(p.id+'-'))};
+const CATS={守護:'light-dark(#9aaba0,#4a6970);--on:light-dark(#1d303c,#f3efe4)',身心:'light-dark(#b1bcb0,#3f5c67);--on:light-dark(#1d303c,#f3efe4)',人際:'light-dark(#c7ccbf,#354f5e);--on:light-dark(#1d303c,#f3efe4)',工作:'light-dark(#dddfd2,#2b404d);--on:light-dark(#1d303c,#f3efe4)',方向:'light-dark(#f3efe4,#1b2a34);--on:light-dark(#1d303c,#f3efe4)'};
+let cat='全部',listY=0;
+const ph=t=>t.split(/(?<=、)/).map(w=>`<u>${w}</u>`).join('');  // 只在頓號後換行
+let seek='';
+// 有輸入文字時搜尋全部天使，沒輸入時照分類顯示
+function sift(p){
+ let n=0;p.angels.forEach(x=>{const on=seek?(x.need+x.more+x.kw+x.name+x.en+x.cat).toLowerCase().includes(seek.toLowerCase()):cat==='全部'||x.cat===cat;$('body').querySelector(`[data-a="${x.id}"]`).hidden=!on;n+=on});
+ $('body').querySelectorAll('.acat').forEach(e=>e.hidden=!e.querySelector('a:not([hidden])'));
+ $('none').hidden=!!n;
+}
+function drawAngels(p){
+ const a=p.angels.find(x=>p.id+'-'+x.id===location.hash.slice(1)),key=p.id+(a?a.id+zyOn:'list');
+ $('view').hidden=true;$('tools').hidden=!a;
+ const c=a&&a.cat!=='守護'?'#4a6970':'#2f4858';$('page').style.setProperty('--c',c);
+ $('pt').textContent=a?`大天使${a.name}`:'我現在需要幫忙的是';
+ $('steps').innerHTML=a?'<button data-list>回全部天使</button>':['全部',...Object.keys(CATS)].map(x=>`<button data-cat="${x}"${x===cat?' aria-current="true"':''}>${x}</button>`).join('');
+ if($('body').dataset.key===key){if(!a)sift(p);return}
+ $('body').dataset.key=key;
+ $('body').innerHTML=a?`<div class="abig">${svg(a.ic)}</div><h2>${a.need}</h2><ul class="tags">${a.more.split('、').map(t=>`<li>${t}</li>`).join('')}</ul><p class="how">${a.how}</p>${a.text?a.text.split('\n').map(line).join(''):'<p class="wait">這位天使的祈禱文還沒放進來</p>'}`
+  :`<input id="find" type="search" aria-label="輸入需要找天使" placeholder="輸入需要，例如：考試、孩子、修理" autocomplete="off">${Object.keys(CATS).map(t=>`<section class="acat" data-t="${t}" style="--c:${CATS[t]}"><h3>${t}</h3><div class="angels">${p.angels.filter(x=>x.cat===t).map(x=>`<a href="#${p.id}-${x.id}" data-a="${x.id}">${svg(x.ic)}<b>${ph(x.need)}</b><i>${x.name}</i></a>`).join('')}</div></section>`).join('')}<p class="wait" id="none" hidden>沒有找到，換個簡單的詞試試</p>`;
+ if(!a){$('find').value=seek;$('find').oninput=e=>{seek=e.target.value.trim();sift(p)};sift(p)}
+ fillIn();
+}
+// 可填欄位：[提示字, 寬度, 儲存位置]，填的內容只存在自己的手機
+const FIELDS={name:['自己的名字','6em','zaoke-name'],who:['迴向對象','6em','zaoke-f-who'],family:['姓','2.6em','zaoke-f-family'],target:['對方的名字','6em','zaoke-f-target'],late:['親人的名字','6em','zaoke-f-late'],
+ wish:['寫下我的祈求','12em','zaoke-f-wish'],sick:['需要療癒的人','6.5em','zaoke-f-sick'],lost:['要找的東西或人','7em','zaoke-f-lost'],other:['對方的名字','6em','zaoke-f-other'],kid:['孩子的名字','6em','zaoke-f-kid'],event:['這次的場合','6em','zaoke-f-event'],doubt:['寫下正在煩惱的事','12em','zaoke-f-doubt']};
+const field=k=>`<input data-f="${k}" style="width:${FIELDS[k][1]}" aria-label="${FIELDS[k][0]}" placeholder="${FIELDS[k][0]}" autocomplete="off">`;
+// 注音：ZY 是單字讀音，ZP 是詞的特殊讀音（佛經讀音、多音字）；「一」「不」依後面的字自動變調
+const ZY={};for(const s of ((typeof ZB==='string'?ZB+' ':'')+`˙ㄇㄜ|麼 ˙ㄇㄣ|們 ˙ㄉㄜ|的 ˙ㄌㄜ|了 ˙ㄍㄜ|個 ˙ㄓㄜ|著 ㄅㄚ|巴叭 ㄅㄚˇ|把 ㄅㄛ|波 ㄅㄞˇ|百 ㄅㄞˊ|白 ㄅㄟ|悲 ㄅㄟˋ|備被 ㄅㄠ|包 ㄅㄠˇ|保 ㄅㄠˋ|抱報 ㄅㄢ|般 ㄅㄢˋ|伴 ㄅㄣˇ|本 ㄅㄤ|幫 ㄅㄧˇ|比彼 ㄅㄧˊ|鼻 ㄅㄧˋ|必 ㄅㄧㄝˊ|別 ㄅㄧㄢ|邊 ㄅㄧㄢˋ|變遍 ㄅㄧㄥˋ|並 ㄅㄨˋ|不步怖 ㄆㄚˋ|怕帕 ㄆㄛˊ|婆 ㄆㄟˊ|陪 ㄆㄢˊ|槃 ㄆㄢˋ|判 ㄆㄧ|批霹 ㄆㄧˊ|疲 ㄆㄧㄢˋ|片 ㄆㄧㄣˇ|品 ㄆㄧㄥˊ|平評 ㄆㄨˇ|普 ㄆㄨˊ|菩 ㄇㄚ|嘛 ㄇㄚˇ|瑪 ㄇㄞˋ|麥 ㄇㄟˇ|每美 ㄇㄟˊ|沒 ㄇㄢˇ|滿 ㄇㄢˋ|慢 ㄇㄤˊ|忙 ㄇㄥˊ|蒙 ㄇㄥˋ|夢 ㄇㄧ|咪 ㄇㄧˇ|米 ㄇㄧˊ|彌 ㄇㄧˋ|蜜 ㄇㄧㄝˋ|滅 ㄇㄧㄠˇ|藐 ㄇㄧㄢˋ|面 ㄇㄧㄥˊ|明名 ㄇㄨˇ|母 ㄈㄚ|發 ㄈㄚˇ|法 ㄈㄛˊ|佛 ㄈㄟ|菲 ㄈㄟˇ|斐 ㄈㄣ|芬分 ㄈㄣˋ|份 ㄈㄤ|方 ㄈㄤˋ|放 ㄈㄥ|風 ㄈㄨˊ|福服 ㄈㄨˋ|復父覆 ㄉㄚˇ|打 ㄉㄚˊ|怛達 ㄉㄚˋ|大 ㄉㄜˊ|得德 ㄉㄞˋ|帶待代 ㄉㄠˇ|禱倒 ㄉㄠˋ|到道 ㄉㄡ|都 ㄉㄢ|擔 ㄉㄢˇ|膽 ㄉㄤ|當 ㄉㄥ|登 ㄉㄥˇ|等 ㄉㄧˋ|帝地弟諦 ㄉㄧㄢ|顛 ㄉㄧㄢˇ|點 ㄉㄧㄥˇ|頂 ㄉㄧㄥˋ|定 ㄉㄨˊ|獨 ㄉㄨˋ|度 ㄉㄨㄛ|哆多 ㄉㄨㄛˇ|埵 ㄉㄨㄟˋ|對 ㄉㄨㄢˋ|段斷 ㄉㄨㄥˇ|懂 ㄉㄨㄥˋ|洞 ㄊㄚ|他它她 ㄊㄞˋ|太 ㄊㄡˊ|頭 ㄊㄥˊ|騰 ㄊㄧˇ|體 ㄊㄧˊ|提題 ㄊㄧㄠˊ|條 ㄊㄧㄢ|天 ㄊㄧㄥ|聽 ㄊㄧㄥˊ|霆 ㄊㄨˇ|土 ㄊㄨˊ|塗 ㄊㄨㄛ|脫 ㄊㄨㄛˊ|陀 ㄊㄨㄥ|通 ㄊㄨㄥˊ|同 ㄋㄚˇ|哪 ㄋㄚˋ|納那 ㄋㄞˇ|乃 ㄋㄞˋ|耐 ㄋㄟˋ|內 ㄋㄠˇ|惱 ㄋㄡˋ|耨 ㄋㄢˊ|南喃難 ㄋㄥˊ|能 ㄋㄧ|呢 ㄋㄧˇ|你 ㄋㄧˊ|尼 ㄋㄧㄝˋ|涅 ㄋㄧㄢˋ|念 ㄋㄨㄢˇ|暖 ㄌㄚ|拉 ㄌㄚˇ|喇 ㄌㄜˋ|樂 ㄌㄞˊ|來 ㄌㄟˊ|雷 ㄌㄟˋ|累 ㄌㄠˇ|老 ㄌㄧˇ|禮裡理 ㄌㄧˊ|離 ㄌㄧˋ|隸力利歷靂 ㄌㄧㄝˋ|列 ㄌㄧㄠˊ|療 ㄌㄧㄡˊ|流留 ㄌㄧㄢˊ|聯 ㄌㄧㄤˋ|量亮諒 ㄌㄧㄥˇ|領 ㄌㄧㄥˊ|靈 ㄌㄧㄥˋ|令 ㄌㄨˋ|路 ㄌㄨㄛˊ|羅 ㄌㄨㄢˋ|亂 ㄌㄩˋ|律 ㄍㄞ|該 ㄍㄞˇ|改 ㄍㄟˇ|給 ㄍㄠˋ|告 ㄍㄡˋ|夠垢 ㄍㄢˇ|感 ㄍㄣ|根 ㄍㄥˋ|更 ㄍㄨˋ|顧故 ㄍㄨㄚˋ|罣 ㄍㄨㄛˇ|果 ㄍㄨㄛˊ|國 ㄍㄨㄛˋ|過 ㄍㄨㄞˋ|怪 ㄍㄨㄟ|皈 ㄍㄨㄟˇ|鬼 ㄍㄨㄟˋ|貴 ㄍㄨㄢ|關觀 ㄍㄨㄢˇ|管 ㄍㄨㄤ|光 ㄍㄨㄤˇ|廣 ㄍㄨㄥ|恭功 ㄎㄚˇ|卡 ㄎㄜˇ|可 ㄎㄜˋ|課 ㄎㄞ|開 ㄎㄠˋ|靠 ㄎㄢˋ|看 ㄎㄨˇ|苦 ㄎㄨㄥ|空 ㄎㄨㄥˇ|恐 ㄏㄚ|哈 ㄏㄜ|訶 ㄏㄜˊ|合何 ㄏㄞˇ|海 ㄏㄞˊ|還孩 ㄏㄞˋ|害 ㄏㄠˇ|好 ㄏㄠˋ|號 ㄏㄡˋ|候後 ㄏㄢˋ|和漢 ㄏㄣˇ|很 ㄏㄨˋ|護 ㄏㄨㄚˋ|化話畫 ㄏㄨㄛˇ|夥 ㄏㄨㄛˊ|活 ㄏㄨㄞˊ|懷 ㄏㄨㄟˇ|悔 ㄏㄨㄟˊ|回迴 ㄏㄨㄟˋ|慧會 ㄏㄨㄢ|歡 ㄏㄨㄢˇ|緩 ㄏㄨㄢˋ|換 ㄏㄨㄣˋ|混 ㄏㄨㄤˊ|皇 ㄏㄨㄥ|吽 ㄐㄧ|基機 ㄐㄧˇ|己 ㄐㄧˊ|急吉集即極及 ㄐㄧˋ|記濟 ㄐㄧㄚ|加 ㄐㄧㄝ|接皆揭 ㄐㄧㄝˇ|解 ㄐㄧㄝˊ|結劫 ㄐㄧㄝˋ|借界 ㄐㄧㄠ|交驕教 ㄐㄧㄠˇ|角 ㄐㄧㄡˋ|就究 ㄐㄧㄢ|堅間 ㄐㄧㄢˇ|減 ㄐㄧㄢˋ|見件 ㄐㄧㄣ|今金 ㄐㄧㄣˇ|緊 ㄐㄧㄣˋ|進近盡 ㄐㄧㄤ|將 ㄐㄧㄥ|經精 ㄐㄧㄥˋ|敬淨靜竟 ㄐㄩˋ|俱具 ㄐㄩㄝˊ|覺決 ㄑㄧ|七 ㄑㄧˇ|稽起 ㄑㄧˊ|祈其 ㄑㄧˋ|氣 ㄑㄧㄝˇ|且 ㄑㄧㄝˋ|切 ㄑㄧㄡˊ|求 ㄑㄧㄢˊ|虔前 ㄑㄧㄣ|親 ㄑㄧㄤˊ|強 ㄑㄧㄥ|清輕 ㄑㄧㄥˇ|請 ㄑㄧㄥˊ|情 ㄑㄩˋ|去 ㄑㄩㄣˊ|群 ㄒㄧ|悉西 ㄒㄧˇ|喜 ㄒㄧˊ|息 ㄒㄧˋ|係 ㄒㄧㄚˋ|下夏 ㄒㄧㄝ|些 ㄒㄧㄝˋ|謝 ㄒㄧㄠ|消 ㄒㄧㄠˇ|小 ㄒㄧㄡ|休修 ㄒㄧㄢ|先 ㄒㄧㄢˋ|現 ㄒㄧㄣ|心新辛 ㄒㄧㄣˋ|信 ㄒㄧㄤ|相香 ㄒㄧㄤˇ|想響 ㄒㄧㄤˋ|向 ㄒㄧㄥˇ|醒 ㄒㄧㄥˊ|行形 ㄒㄩ|需虛 ㄒㄩˋ|緒 ㄒㄩㄢˇ|選 ㄒㄩㄢˊ|玄 ㄒㄩㄣˋ|訊 ㄓ|胝之知 ㄓˇ|指 ㄓˊ|姪直 ㄓˋ|智至 ㄓㄚ|扎 ㄓㄚˊ|札 ㄓㄜˇ|者 ㄓㄜˊ|折 ㄓㄜˋ|這 ㄓㄞˋ|債 ㄓㄠˇ|找 ㄓㄠˋ|照 ㄓㄡˋ|咒 ㄓㄢˋ|站 ㄓㄣ|真 ㄓㄤˇ|長 ㄓㄤˋ|障 ㄓㄥˋ|正證 ㄓㄨ|諸 ㄓㄨˇ|主 ㄓㄨˋ|助住祝注 ㄓㄨㄣˇ|準 ㄓㄨㄤ|莊 ㄓㄨㄥ|中 ㄓㄨㄥˋ|重眾 ㄔˊ|持 ㄔˋ|敕 ㄔㄜˋ|徹 ㄔㄠˊ|朝 ㄔㄤˇ|昶 ㄔㄥ|稱 ㄔㄥˊ|誠成 ㄔㄨ|出 ㄔㄨˇ|楚 ㄔㄨˊ|除 ㄔㄨˋ|觸 ㄔㄨㄟˊ|垂 ㄔㄨㄤˋ|創 ㄕ|師失 ㄕˇ|使始 ㄕˊ|時實 ㄕˋ|事式適是世識氏視侍 ㄕㄜˊ|舌 ㄕㄜˋ|舍 ㄕㄡ|收 ㄕㄡˇ|首守 ㄕㄡˋ|受壽 ㄕㄢˋ|善 ㄕㄣ|身深 ㄕㄣˊ|神什 ㄕㄤ|傷 ㄕㄤˋ|上 ㄕㄥ|生聲 ㄕㄥˋ|聖 ㄕㄨ|舒 ㄕㄨㄛ|說 ㄕㄨㄟˇ|水 ㄕㄨㄣˋ|順 ㄖˋ|日 ㄖㄠˋ|繞 ㄖㄡˊ|柔 ㄖㄢˊ|然 ㄖㄣˊ|人 ㄖㄤˋ|讓 ㄖㄥˊ|仍 ㄖㄨˊ|如 ㄖㄨㄛˋ|若 ㄖㄨㄟˋ|瑞 ㄖㄨㄥˊ|容 ㄗ|資 ㄗˇ|子 ㄗˋ|自字 ㄗㄜˊ|擇 ㄗㄞˋ|在再 ㄗㄠˇ|早 ㄗㄡˇ|走 ㄗㄢˋ|讚 ㄗㄣˇ|怎 ㄗㄤ|臧 ㄗㄥ|增 ㄗㄨˇ|祖 ㄗㄨˊ|足 ㄗㄨㄛˋ|坐做作 ㄗㄨㄣ|尊 ㄗㄨㄥ|宗 ㄘˇ|此 ㄘˊ|慈 ㄘㄤˊ|藏 ㄘㄨㄥˊ|從 ㄙ|思司 ㄙˇ|死 ㄙˋ|四 ㄙㄚˋ|颯薩 ㄙㄜˋ|瑟色 ㄙㄢ|三 ㄙㄤ|桑 ㄙㄤˋ|喪 ㄙㄥ|僧 ㄙㄨ|蘇 ㄙㄨˋ|訴速 ㄙㄨㄛ|娑 ㄙㄨㄛˇ|所 ㄙㄨㄥ|鬆 ㄙㄨㄥˋ|誦 ㄚ|阿 ㄜˋ|厄 ㄞˋ|礙愛 ㄠˋ|傲 ㄢ|安 ㄣ|恩 ㄦ|兒 ㄦˇ|爾耳 ㄧ|依一醫 ㄧˇ|以已 ㄧˊ|疑遺 ㄧˋ|意異亦役 ㄧㄚˇ|雅亞 ㄧㄝ|耶 ㄧㄝˇ|也 ㄧㄝˋ|業 ㄧㄠ|妖 ㄧㄠˋ|要 ㄧㄡ|優憂 ㄧㄡˇ|有 ㄧㄡˋ|又 ㄧㄢˇ|眼 ㄧㄢˊ|嚴延 ㄧㄣ|音 ㄧㄣˇ|隱 ㄧㄤˇ|養 ㄧㄥˇ|影 ㄧㄥˊ|贏迎 ㄧㄥˋ|映 ㄨ|烏 ㄨˇ|五 ㄨˊ|無吾 ㄨˋ|悟誤 ㄨㄛˇ|我 ㄨㄞˋ|外 ㄨㄟˊ|惟圍 ㄨㄟˋ|為未味衛 ㄨㄢˋ|萬 ㄨㄣ|溫 ㄨㄣˇ|穩 ㄨㄣˊ|文聞 ㄨㄤˇ|往 ㄨㄤˊ|亡 ㄨㄥ|唵嗡 ㄩˇ|與 ㄩˋ|癒遇育玉 ㄩㄝ|約曰 ㄩㄢ|冤 ㄩㄢˇ|遠 ㄩㄢˊ|圓源 ㄩㄢˋ|願怨 ㄩㄣˋ|蘊 ㄩㄥˇ|勇永 ㄩㄥˋ|用`).split(' ')){const[z,c]=s.split('|');for(const x of c)ZY[x]=z}
+const ZP={"氣和":"ㄑㄧˋ ㄏㄜˊ","和平":"ㄏㄜˊ ㄆㄧㄥˊ","和諧":"ㄏㄜˊ ㄒㄧㄝˊ","溫和":"ㄨㄣ ㄏㄜˊ","和氣":"ㄏㄜˊ ㄑㄧˋ","和樂":"ㄏㄜˊ ㄌㄜˋ","和好":"ㄏㄜˊ ㄏㄠˇ","祥和":"ㄒㄧㄤˊ ㄏㄜˊ","音樂":"ㄧㄣ ㄩㄝˋ","睡覺":"ㄕㄨㄟˋ ㄐㄧㄠˋ","覺得":"ㄐㄩㄝˊ ˙ㄉㄜ","值得":"ㄓˊ ˙ㄉㄜ","變得":"ㄅㄧㄢˋ ˙ㄉㄜ","懂得":"ㄉㄨㄥˇ ˙ㄉㄜ","成為":"ㄔㄥˊ ㄨㄟˊ","認為":"ㄖㄣˋ ㄨㄟˊ","以為":"ㄧˇ ㄨㄟˊ","了解":"ㄌㄧㄠˇ ㄐㄧㄝˇ","長久":"ㄔㄤˊ ㄐㄧㄡˇ","長壽":"ㄔㄤˊ ㄕㄡˋ","長期":"ㄔㄤˊ ㄑㄧˊ","擅長":"ㄕㄢˋ ㄔㄤˊ","銀行":"ㄧㄣˊ ㄏㄤˊ","重來":"ㄔㄨㄥˊ ㄌㄞˊ","重複":"ㄔㄨㄥˊ ㄈㄨˋ","教導":"ㄐㄧㄠˋ ㄉㄠˇ","日子":"ㄖˋ ˙ㄗ","回應":"ㄏㄨㄟˊ ㄧㄥˋ","調整":"ㄊㄧㄠˊ ㄓㄥˇ","南無":"ㄋㄚˊ ㄇㄛˊ","般若":"ㄅㄛ ㄖㄜˇ","怛姪他":"ㄉㄚˊ ㄓˊ ㄊㄨㄛ","空相":"ㄎㄨㄥ ㄒㄧㄤˋ","柔地":"ㄖㄡˊ ˙ㄉㄜ","穩地":"ㄨㄣˇ ˙ㄉㄜ","順地":"ㄕㄨㄣˋ ˙ㄉㄜ","站得":"ㄓㄢˋ ˙ㄉㄜ","走得":"ㄗㄡˇ ˙ㄉㄜ","記得":"ㄐㄧˋ ˙ㄉㄜ","看得":"ㄎㄢˋ ˙ㄉㄜ","分得":"ㄈㄣ ˙ㄉㄜ","著急":"ㄓㄠ ㄐㄧˊ","平和":"ㄆㄧㄥˊ ㄏㄜˊ","念頭":"ㄋㄧㄢˋ ˙ㄊㄡ","會兒":"ㄏㄨㄟˇ ㄦ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","從容":"ㄘㄨㄥ ㄖㄨㄥˊ","累生":"ㄌㄟˇ ㄕㄥ","累世":"ㄌㄟˇ ㄕˋ","藏巴拉":"ㄗㄤˋ ㄅㄚ ㄌㄚ","孩子":"ㄏㄞˊ ˙ㄗ","謝謝":"ㄒㄧㄝˋ ˙ㄒㄧㄝ"};
+let zyOn=get('zaoke-zy',false);
+const zyOf=t=>{const o=[];for(let i=0;i<t.length;){const k=[3,2].map(n=>t.substr(i,n)).find(w=>ZP[w]);if(k){o.push(...ZP[k].split(' '));i+=k.length}else o.push(ZY[t[i++]]||'')}
+ return o.map((z,i)=>{const n=o[i+1]||'',four=n.endsWith('ˋ')||t[i+1]==='個';return t[i]==='不'&&four?'ㄅㄨˊ':t[i]==='一'&&n?(four?'ㄧˊ':'ㄧˋ'):z})};
+const mark1=(c,z)=>{if(!z)return c;const t=z.match(/[ˊˇˋ]$/)?.[0]||'',lt=z[0]==='˙',b=z.replace(/[ˊˇˋ˙]/g,'');return`<span class="zy">${c}<i aria-hidden="true">${lt?'<em class="lt">˙</em>':''}${[...b].map((x,i)=>`<em>${x}${t&&i===b.length-1?`<sup>${t}</sup>`:''}</em>`).join('')}</i></span>`};
+const read=t=>zyOn?(z=>[...t].map((c,i)=>mark1(c,z[i])).join(''))(zyOf(t)):t;
+const line=l=>!l?'<div class="gap"></div>':l.startsWith('# ')?`<h3>${l.slice(2)}</h3>`:`<p>${l.split(/(?<=[。，；、])|\s+/).filter(Boolean).map(w=>`<span class="w">${w.split(/(\{\w+\})/).map(x=>x[0]==='{'?field(x.slice(1,-1)):read(x)).join('')}</span>`).join('')}</p>`;
+const sec=q=>`${q.bare?`<div class="abig">${svg(q.ic)}</div>`:`<h2>${q.h}</h2>`}${q.more?`<p class="how">${q.more}</p>`:''}${q.opts?`<div class="opts" role="group" aria-label="選擇遍數">${q.opts.map(v=>`<button data-n="${v}" data-h="${q.h}" aria-pressed="${v===q.n}">${v} 遍</button>`).join('')}</div>`:`<small>${q.n>1?`唸 ${q.n} 遍`:''}</small>`}${q.text.split('\n').map(line).join('')}${q.alt?`<p class="alt">${q.alt}</p>`:''}`;
+// 把手機裡記住的名字帶進欄位
+const fillIn=()=>{
+  const inp=[...$('body').querySelectorAll('input[data-f]')];
+  inp.forEach(m=>{const k=m.dataset.f;m.value=get(FIELDS[k][2],'');m.oninput=()=>{put(FIELDS[k][2],m.value);inp.forEach(o=>{if(o!==m&&o.dataset.f===k)o.value=m.value})}});
+};
+// 全覽時，上方頁籤跟著捲動位置亮起
+const headH=()=>document.querySelector('.head').offsetHeight;
+function spy(){
+ const p=PAGES[cur()];if(!all(p))return;
+ const y=headH()+60;let on=0;p.steps.forEach((_,k)=>{if($('sec'+k)?.getBoundingClientRect().top<=y)on=k});
+ const m=$('main');if(m.scrollTop&&m.scrollTop+m.clientHeight>=m.scrollHeight-4)on=p.steps.length-1;
+ [...$('steps').children].forEach((b,k)=>k===on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+}
+// ---- 每日正向開啟 ----
+const esc=t=>String(t??'').replace(/[&<>"'{}]/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.say==='string'&&x.say.trim()).map(x=>({id:String(x.id||'my'+Math.random().toString(36).slice(2)),g:String(x.g||DAILY).slice(0,12),when:String(x.when||'').slice(0,60),say:x.say.slice(0,4000),n:Math.min(999,Math.max(1,parseInt(x.n)||1)),more:String(x.more||'').slice(0,200)}));
+let mine=clean(get('zaoke-my',[])),editing=null,pos=get('zaoke-pos',{}),sure=false,note='',reading='';
+// 圖卡上的線條插圖，依序輪流
+const ART=['positive','zhunti','angel'].map(i=>PAGES.find(p=>p.id===i).icon).concat('<path d="M32 6c2 18 8 24 26 26-18 2-24 8-26 26-2-18-8-24-26-26 18-2 24-8 26-26Z"/><path d="M52 6c.6 5 2 6.400 7 7-5 .6-6.400 2-7 7-.6-5-2-6.400-7-7 5-.6 6.400-2 7-7Z"/>');
+const posC=()=>{if(pos.day!==today())pos={day:today(),c:{}};return pos.c};
+const allA=()=>[...AFFIRM,...mine],groups=()=>[...new Set(allA().map(x=>x.g))];
+function drawAffirm(p){
+ $('view').hidden=true;$('body').classList.remove('empty');$('tools').hidden=!!editing;
+ if(editing){drawForm();return}
+ const c=posC(),num=x=>Math.min(c[x.id]||0,x.n),says=x=>x.say.split('\n').map(l=>line(esc(l))).join('');
+ $('body').dataset.key='affirm';
+ const x=mine.find(m=>m.id===reading);
+ if(x){ // 單張圖卡放大唸
+  const v=num(x),ok=v>=x.n;$('steps').innerHTML='<button data-cancel>回正向文</button>';
+  $('body').innerHTML=`${x.when?`<p class="wh">${esc(x.when)}</p>`:''}<div class="${x.say.length>12?'say long':'say'}">${says(x)}</div>${x.more?`<p class="wh">${esc(x.more)}</p>`:''}
+  <div class="cnt"><button data-less="${esc(x.id)}"${v?'':' disabled'}>退一遍</button><button class="add" data-more="${esc(x.id)}"${ok?' disabled':''}>${ok?x.n+' 遍唸完了':`第 ${v+1} / ${x.n} 遍`}</button></div><button class="ed" data-edit="${esc(x.id)}">修改這張圖卡</button>`;
+  return}
+ reading='';$('steps').innerHTML='';
+ const card=(x,k)=>`<button class="pic t${k%4}" data-read="${esc(x.id)}">${svg(ART[k%ART.length])}<b>${esc(x.say)}</b><span>${num(x)>=x.n?'今天已唸':x.n>1?`唸 ${x.n} 遍`:esc(x.when)}</span></button>`;
+ let k=0;
+ $('body').innerHTML='<div class="day5">'+AFFIRM.map(x=>{const v=num(x),ok=v>=x.n;return`<div><section>${says(x)}<p class="wh">${esc(x.when)} ${x.n} 遍</p><p class="wh ef">${esc(x.more)}</p></section><button data-tap="${x.id}" class="${ok?'ok':''}" aria-label="${ok?x.say+'唸完了，點一下重新算':`${x.say}，已唸 ${v} 遍，共 ${x.n} 遍`}">${ok?svg('<path d="M12 34l14 14 26-30"/>'):`<b>${v}</b>/${x.n}`}</button></div>`}).join('')+'</div>'
+  +[...new Set(mine.map(x=>x.g))].map(g=>`<h3>${esc(g===DAILY?'我加的每天必唸':g)}</h3><div class="pics">${mine.filter(x=>x.g===g).map(x=>card(x,k++)).join('')}</div>`).join('')
+  +`<button class="newpic" data-new>新增正向文</button>
+  <details class="bk"><summary>備份與還原</summary><p>你新增的內容只存在這支手機的這個 app。換手機或換網址前，先複製備份，到新的地方貼上還原。</p><button data-copy>複製備份</button><textarea id="bktext" rows="4" aria-label="備份文字" placeholder="把備份文字貼在這裡"></textarea><button data-restore>還原</button><p role="status" id="bkmsg">${esc(note)}</p></details>`;
+ if(note)$('body').querySelector('.bk').open=true;note='';
+}
+function drawForm(){
+ const x=editing;$('pt').textContent=x.id?'修改正向文':'新增正向文';$('steps').innerHTML='<button data-cancel>取消，回正向文</button>';
+ if($('body').dataset.key==='form'+x.id)return;
+ $('body').dataset.key='form'+x.id;sure=false;
+ $('body').innerHTML=`<form id="af" class="form"><label>要唸的內容<textarea id="f-say" rows="5" required maxlength="4000" placeholder="例如：我值得被好好對待">${esc(x.say)}</textarea></label>
+ <label>分類<input id="f-g" maxlength="12" value="${esc(x.g)}" placeholder="選一個或輸入新的分類" autocomplete="off"></label><div class="pick">${groups().map(t=>`<button type="button" data-fill="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ <label>什麼時候唸（可不填）<input id="f-when" maxlength="60" value="${esc(x.when)}" placeholder="例如：起床後，對著鏡子說" autocomplete="off"></label>
+ <label>說明（可不填）<input id="f-more" maxlength="200" value="${esc(x.more)}" autocomplete="off"></label>
+ <label>遍數<input id="f-n" type="number" inputmode="numeric" min="1" max="999" value="${esc(x.n||1)}"></label>
+ <button class="fin" type="submit">儲存</button>${x.id?'<button type="button" class="del" data-del>刪除這張圖卡</button>':''}</form>`;
+ const f=$('af'),val=()=>({id:x.id,say:$('f-say').value.trim(),g:$('f-g').value.trim()||DAILY,when:$('f-when').value.trim(),more:$('f-more').value.trim(),n:$('f-n').value});
+ f.oninput=()=>{if(!x.id)put('zaoke-draft',val())};
+ f.onsubmit=e=>{e.preventDefault();const v=val();if(!v.say){$('f-say').focus();return}
+  const [y]=clean([{...v,id:v.id||'my'+Date.now()}]),k=mine.findIndex(m=>m.id===y.id);k<0?mine.push(y):mine[k]=y;
+  put('zaoke-my',mine);put('zaoke-draft',null);editing=null;draw();$('main').scrollTop=x.id?0:$('body').querySelector(`[data-read="${CSS.escape(y.id)}"]`).offsetTop-200};
+}
+// 每天必唸全部唸完，首頁就算完成
+const checkA=()=>{const c=posC();mark('positive',allA().filter(x=>x.g===DAILY).every(x=>(c[x.id]||0)>=x.n))};
+function affirmClick(b){
+ const q=b.dataset,c=posC();
+ if('more' in q||'less' in q){const x=allA().find(x=>x.id===(q.more??q.less));if(!x||Date.now()<lock)return;lock=Date.now()+250;
+  c[x.id]=Math.max(0,Math.min(x.n,(c[x.id]||0)+('more' in q?1:-1)));put('zaoke-pos',pos);checkA();draw();return}
+ if('tap' in q){const x=AFFIRM.find(x=>x.id===q.tap);if(Date.now()<lock)return;lock=Date.now()+250;c[x.id]=(c[x.id]||0)>=x.n?0:(c[x.id]||0)+1;put('zaoke-pos',pos);checkA();draw();return}
+ if('read' in q){listY=$('main').scrollTop;reading=q.read;draw();top0();return}
+ if('new' in q){listY=$('main').scrollTop;editing={say:'',when:'',more:'',n:1,g:'我的正向文',...get('zaoke-draft',null),id:''};draw();top0();return}
+ if('edit' in q){editing={...mine.find(x=>x.id===q.edit)};draw();top0();return}
+ if('cancel' in q){if(editing)editing=null;else reading='';draw();$('main').scrollTop=listY;return}
+ if('fill' in q){$('f-g').value=q.fill;$('af').oninput();return}
+ if('del' in q){if(!sure){sure=true;b.textContent='確定刪除？再點一次';return}mine=mine.filter(x=>x.id!==editing.id);put('zaoke-my',mine);editing=null;reading='';draw();$('main').scrollTop=listY;return}
+ if('copy' in q){const t=JSON.stringify(mine);$('bktext').value=t;const say=m=>$('bkmsg').textContent=m;
+  if(!mine.length){$('bktext').value='';say('目前還沒有自己新增的內容');return}
+  try{navigator.clipboard.writeText(t).then(()=>say(`已複製 ${mine.length} 則，貼到備忘錄存起來`),()=>say('請長按上面的文字自行複製'))}catch{say('請長按上面的文字自行複製')}return}
+ if('restore' in q){let a=[];try{a=clean(JSON.parse($('bktext').value))}catch{}
+  if(!a.length){$('bkmsg').textContent='這段文字讀不出來，請貼上完整的備份';return}
+  a.forEach(y=>{const k=mine.findIndex(m=>m.id===y.id);k<0?mine.push(y):mine[k]=y});put('zaoke-my',mine);note=`已還原 ${a.length} 則`;draw()}
+}
+function drawList(p,d){
+ $('view').hidden=$('tools').hidden=true;$('steps').innerHTML='';
+ $('body').classList.remove('empty');$('body').dataset.key='list';
+ $('body').innerHTML='<div class="rows">'+PAGES.filter(x=>x.parent===p.id).map(x=>`<a href="#${x.id}">${svg(x.icon)}<b>${x.title}</b><span>${x.more}</span>${d.includes(x.id)?'<i>今天已唸</i>':''}</a>`).join('')+'</div>';
+}
+function draw(){
+ $('zy').setAttribute('aria-pressed',zyOn);const i=cur(),p=PAGES[i],d=ids(),n=READY.filter(x=>d.includes(x.id)).length;
+ $('tabs').innerHTML=[{id:'home',tab:'首頁',color:'#2f4858',icon:HOME},...TOP].map(x=>`<a href="#${x.id}" style="--c:${x.color}"${(p?p.parent||p.id:'home')===x.id?' aria-current="page"':''}>${svg(x.icon)}${x.tab}</a>`).join('');
+ $('home').hidden=!!p;$('page').hidden=!p;$('bar').hidden=!p?.steps.length||all(p);
+ if(!p){
+  $('day').textContent=new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})+'　'+(n===READY.length?'今天的早課都唸完了':`今天唸完 ${n} / ${READY.length}`);
+  $('cards').innerHTML=TOP.map(x=>{const ok=d.includes(x.id);return`<a class="card" href="#${x.id}">${svg(x.icon)}<h2>${x.card||x.title}</h2>${svg(ok?'<path d="M8 34l16 16 32-36"/>':'<path d="M22 8l24 24-24 24"/>').replace('aria-hidden="true"',ok?'role="img" aria-label="今天已唸完"':'aria-hidden="true"')}</a>`}).join('');
+  return}
+ for(const e of['page','bar'])$(e).style.setProperty('--c',p.color);
+ $('page').style.setProperty('--fs',fs+'px');$('pt').textContent=p.title;
+ $('minus').disabled=fs<=18;$('plus').disabled=fs>=40;
+ $('body').classList.toggle('empty',!p.steps.length&&!p.angels);
+ if(p.angels){drawAngels(p);return}
+ if(p.list){drawList(p,d);return}
+ if(p.affirm){drawAffirm(p);return}
+ $('tools').hidden=!p.steps.length;$('view').hidden=p.steps.length<2;$('view').textContent=all(p)?'分段':'全覽';
+ if(!p.steps.length){$('body').dataset.key='';$('steps').innerHTML='';$('body').textContent='這一頁的內容還沒放進來';return}
+ const r=st(p),q=p.steps[r.s],c=r.c[r.s],nx=p.steps[r.s+1],ok=d.includes(p.id)&&r.c.every((v,k)=>v>=p.steps[k].n);
+ $('steps').innerHTML=p.parent?'<button data-list>回經文清單</button>':p.steps.map((x,k)=>`<button data-k="${k}"${k===r.s&&!all(p)?' aria-current="step"':''}>${x.tab}</button>`).join('');
+ const key=p.id+(all(p)?'all':r.s)+'-'+zyOn+p.steps.map(x=>x.n);
+ if($('body').dataset.key!==key){
+  $('body').dataset.key=key;
+  $('body').innerHTML=all(p)?p.steps.map((x,k)=>`<section id="sec${k}">${sec(x)}${x.n>1?`<div class="cnt"><button data-sub="${k}">退一遍</button><button class="add" data-add="${k}"></button></div>`:''}</section>`).join('')+'<button class="fin" id="fin"></button>':sec(q);
+  fillIn();
+ }
+ if(all(p)){
+  p.steps.forEach((x,k)=>{if(x.n<2)return;const a=$('body').querySelector(`[data-add="${k}"]`),v=r.c[k];
+   a.textContent=v>=x.n?`${x.n} 遍唸完了`:`第 ${v+1} / ${x.n} 遍`;a.disabled=v>=x.n;a.previousElementSibling.disabled=!v});
+  $('fin').textContent=d.includes(p.id)?'今天已唸完，點一下重新開始':'全部唸完了';spy();return}
+ $('fill').style.width=Math.min(1,c/q.n)*100+'%';
+ $('back').hidden=!!p.parent&&q.n<2;$('back').textContent=q.n>1?'退一遍':'上一段';$('back').disabled=q.n>1?!c:!r.s;
+ $('go').innerHTML=ok?'<b>今天已唸完</b><span>點一下重新開始</span>'
+  :c>=q.n&&q.n>1?`<b>${nx?'下一段：'+nx.tab:'唸完了'}</b>`
+  :q.n>1?`<b>第 ${c+1} / ${q.n} 遍</b><span>${c+1<q.n?'唸完這遍點一下':nx?'唸完接'+nx.tab:'唸完就完成了'}</span>`
+  :`<b>${nx?'下一段：'+nx.tab:'唸完了'}</b>`;
+}
+const save=()=>{put('zaoke-run',run);draw()},top0=()=>{$('main').scrollTop=0};
+const mark=(id,on)=>{const d=ids().filter(x=>x!==id);rec={day:today(),ids:on?[...d,id]:d};put('zaoke-done',rec)};
+const size=v=>{fs=Math.min(40,Math.max(18,fs+v));put('zaoke-fs',fs);draw()};
+$('zy').onclick=()=>{zyOn=!zyOn;put('zaoke-zy',zyOn);draw()};
+$('minus').onclick=()=>size(-2);$('plus').onclick=()=>size(2);
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PAGES[cur()];
+ if(p.affirm){affirmClick(b);return}
+ if(b.dataset.cat){cat=b.dataset.cat;seek='';if($('find'))$('find').value='';draw();top0();return}
+ if('list' in b.dataset){location.hash=p.parent||p.id;return}
+ if(all(p)){$('main').scrollTop+=$('sec'+b.dataset.k).getBoundingClientRect().top-headH()-(+b.dataset.k?0:24)}else{st(p).s=+b.dataset.k;save();top0()}};
+$('back').onclick=()=>{const p=PAGES[cur()],r=st(p);if(p.steps[r.s].n>1){r.c[r.s]--;mark(p.id,false)}else r.s--;save()};
+$('view').onclick=()=>{const p=PAGES[cur()];view[p.id]=!view[p.id];put('zaoke-view',view);draw();top0();spy()};
+$('main').addEventListener('scroll',spy,{passive:true});
+$('body').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(PAGES[cur()]?.affirm){affirmClick(b);return}
+ const p=PAGES[cur()],r=st(p);
+ if(b.dataset.n){const x=p.steps.find(x=>x.h===b.dataset.h);x.n=pick[p.id+x.h]=+b.dataset.n;put('zaoke-n',pick);draw();return}
+ if(b.id==='fin'){const on=!ids().includes(p.id);if(on)r.c=p.steps.map(x=>x.n);else delete run[p.id];mark(p.id,on);save();if(!on)top0();return}
+ if(b.dataset.add){if(Date.now()<lock)return;lock=Date.now()+300;const k=+b.dataset.add;r.c[k]=Math.min(p.steps[k].n,r.c[k]+1)}
+ else{r.c[+b.dataset.sub]--;mark(p.id,false)}
+ save()};
+let lock=0;
+$('go').onclick=()=>{
+ if(Date.now()<lock)return;                       // 防止連點多算一遍
+ const p=PAGES[cur()],r=st(p),q=p.steps[r.s];
+ if(ids().includes(p.id)&&r.c.every((v,k)=>v>=p.steps[k].n)){delete run[p.id];mark(p.id,false);save();top0();return}
+ const was=r.c[r.s];if(was<q.n)r.c[r.s]++;
+ lock=Date.now()+300;
+ if(r.c[r.s]>=q.n){
+  lock=Date.now()+700;
+  if(p.steps[r.s+1])r.s++;
+  else{r.c=p.steps.map(x=>x.n);mark(p.id,true)}
+ }
+ save();top0()};
+// 從天使內頁回清單時，回到原本捲到的位置
+let last=location.hash;
+addEventListener('hashchange',()=>{const back=last.startsWith('#angel-')&&location.hash==='#angel';last=location.hash;editing=null;reading='';draw();$('main').scrollTop=back?listY:0});
+$('body').addEventListener('click',e=>{if(e.target.closest('.angels a'))listY=$('main').scrollTop},true);
+document.addEventListener('visibilitychange',()=>document.hidden||draw());
+draw();
+}
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
