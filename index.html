@@ -47,6 +47,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .card:active,#alm:active{background:color-mix(in srgb,var(--cu) 14%,transparent)}
 .card svg{width:42px;height:42px}.card svg:last-child{position:absolute;right:12px;top:12px;width:13px;height:13px;stroke-width:7}.card.ok svg:last-child{width:18px;height:18px}
 .card h2{font:700 19px/1.2 "Noto Serif TC","Songti TC",serif;white-space:nowrap}
+#hs{margin:0;padding:0 10px;display:inline;min-height:0;position:relative}#hs::before{content:"";position:absolute;inset:-13px 0}
 #day{font-size:15px;padding:10px 16px 0;color:var(--soft)}
 .sun{width:190px;margin-top:auto;padding-top:6px}
 @media(min-width:700px){.hero{max-width:min(860px,100vh);padding:16px 20px 0}#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:860px;padding-top:14px}.card{height:100px}.card h2{font-size:22px}#alm{max-width:828px}.sun{width:300px;padding-top:14px}}
@@ -61,7 +62,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .zy i{display:flex;flex-direction:column;margin-left:.06em;color:var(--soft);font:500 .37em/1.06 "PingFang TC","Noto Sans TC",sans-serif;width:1.42em}
 .zy em{position:relative;font-style:normal;width:1em;text-align:center}.zy sup{position:absolute;left:.5em;top:-.22em;font-size:1.75em;line-height:1}
 .zy .lt{height:.42em;font-size:1.7em;width:.6em;line-height:1}
-#steps{display:flex;gap:6px;padding-block:8px 12px}#steps:empty{padding-block:0 10px}
+#steps{display:flex;gap:5px;padding-block:8px 12px}#steps:empty{padding-block:0 10px}
 #steps button{flex:1;padding:0 2px;border-radius:12px;font-size:15px;background:light-dark(#f3efe466,#ffffff1f);white-space:nowrap}
 #steps button[aria-current]{background:#f3efe4;color:#2f4858;font-weight:700}
 .text{font-family:var(--kai);font-size:var(--fs,24px);line-height:1.85;padding-block:20px 36px;text-align:center}
@@ -118,7 +119,9 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .text .form input,.text .form textarea,.bk textarea{width:100%;max-width:none;padding:12px 14px;border:1.5px solid var(--mark);border-radius:12px;background:none;color:var(--ink);font:400 17px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;text-align:left}
 .bk textarea{margin-block:12px 8px;font-size:16px}.text .form input::placeholder,.form textarea::placeholder,.bk textarea::placeholder{font-size:16px;color:var(--soft);font-weight:400}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:-8px}.form .fin{margin-top:6px}.del{color:light-dark(#9a3b34,#f0a39c);font-size:16px}
-#steps{overflow-x:auto}#steps button{flex:1 0 auto;min-width:44px}
+#steps{overflow-x:auto}#steps button{flex:1 0 auto;min-width:40px}
+.sortb{display:block;margin:0 auto;padding:0 16px;font:15px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+.find{display:flex;gap:8px;align-items:center;margin:-6px 0 14px}.text .find #find{flex:1;margin:0}.find .sortb{margin:0;flex:none;min-height:48px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);text-decoration:none;color:var(--ink)}
 .wait{color:var(--soft);font-size:18px}
 .empty{color:var(--soft)}
 #bar{flex:none;border-top:1px solid var(--line)}
@@ -128,6 +131,17 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #back{width:76px;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}#back:disabled{opacity:.35}
 #go{flex:1;background:var(--btn);color:var(--onbtn);line-height:1.3;touch-action:manipulation}#go:active{filter:brightness(.88)}
 #go b{display:block;font-size:22px}#go span{font-size:14px}
+/* 拖拉排序 */
+#sorter{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);font:16px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+#sorter header{flex:none;background:var(--head);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px}#sorter header div{display:flex;align-items:center;gap:8px;max-width:640px;margin:auto}
+#sorter h2{flex:1;font-size:22px}#sorter header button{padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--mark)}#sorter #sdone{background:var(--btn);color:var(--onbtn);font-weight:700;box-shadow:none}
+#sorter p{max-width:640px;margin:8px auto 0;font-size:15px;color:var(--soft)}
+#sbox{flex:1;overflow-y:auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom,0px))}#slist{position:relative;max-width:640px;margin:auto}
+.sg{padding:14px 4px 6px;font-weight:700}.sg:first-child{padding-top:0}.sg.open:has(+.sg)::after{content:attr(data-hint);display:block;margin-top:6px;padding:16px;border:1.5px dashed var(--mark);border-radius:14px;font-weight:400;font-size:15px;color:var(--soft);text-align:center}
+.sr{display:flex;align-items:center;gap:12px;min-height:60px;margin-bottom:8px;padding-left:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sr>svg{flex:none;width:32px;height:32px;stroke-width:2.8}.sr span{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sr small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.sr button{flex:none;width:60px;height:60px;display:grid;place-items:center;touch-action:none;cursor:grab;color:var(--mark)}.sr button svg{width:26px;height:26px;stroke-width:5}
+.sr.drag{position:relative;z-index:2;background:var(--head);border-color:var(--mark);box-shadow:0 8px 24px #0003}
 /* 頁籤 */
 nav{flex:none;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav div{display:flex;overflow-x:auto;max-width:680px;margin:auto}
@@ -355,7 +369,7 @@ const PAGES=[
 菩提薩婆訶。`},
   {tab:'心咒',h:'《心經》心咒',n:21,text:`揭諦揭諦 波羅揭諦
 波羅僧揭諦 菩提薩婆訶`},
-  {tab:'迴向文',h:'迴向文',n:1,text:`# 大迴向
+  {tab:'迴向文',h:'迴向文',n:1,sort:'dedicate',text:`# 大迴向
 願以此功德 莊嚴佛淨土
 上報四重恩 下濟三塗苦
 若有見聞者 悉發菩提心
@@ -422,6 +436,10 @@ const TOP=PAGES.filter(p=>!p.parent);
 const HOME='<path d="M8 30 32 10l24 20M14 26v28h36V26M26 54V38h12v16"/>';
 const $=i=>document.getElementById(i),svg=p=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// 自訂順序：ord 依存好的順序排，新加的內容自動接在後面
+let sorts=get('zaoke-sort',{});if(!sorts||typeof sorts!=='object')sorts={};
+let rev=0;
+const ord=(a,key,id=x=>x.id)=>{const o=Array.isArray(sorts[key])?sorts[key]:[];return[...a].map((x,i)=>[o.indexOf(id(x)),i,x]).sort((p,q)=>(p[0]<0?1e6+p[1]:p[0])-(q[0]<0?1e6+q[1]:q[0])).map(x=>x[2])};
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
 let rec=get('zaoke-done',{}),fs=get('zaoke-fs',24);
 const ids=()=>rec.day===today()?rec.ids:[];
@@ -460,23 +478,31 @@ function speak(b){
  if(typeof VOICE!=='object'||!VOICE[id]){alt();return}
  au.src=VOICE[id];au.onended=off;au.play().catch(e=>e.name==='AbortError'?off():alt());
 }
+const FAV='常用';
+function angelG(p){
+ const sv=sorts.angel&&typeof sorts.angel==='object'?sorts.angel:{},names=[FAV,...Object.keys(CATS)],at={};
+ names.forEach(n=>(Array.isArray(sv[n])?sv[n]:[]).forEach(id=>at[id]??=n));
+ return names.map(n=>{const o=Array.isArray(sv[n])?sv[n]:[];return[n,p.angels.filter(x=>(at[x.id]||x.cat)===n).map((x,i)=>[o.indexOf(x.id)<0?1e6+i:o.indexOf(x.id),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])]});
+}
 let seek='';
 // 有輸入文字時搜尋全部天使，沒輸入時照分類顯示
 function sift(p){
- let n=0;p.angels.forEach(x=>{const on=seek?(x.need+x.more+x.kw+x.name+x.en+x.cat).toLowerCase().includes(seek.toLowerCase()):cat==='全部'||x.cat===cat;$('body').querySelector(`[data-a="${x.id}"]`).hidden=!on;n+=on});
+ const own={};angelG(p).forEach(([g,a])=>a.forEach(x=>own[x.id]=g));
+ let n=0;p.angels.forEach(x=>{const on=seek?(x.need+x.more+x.kw+x.name+x.en+x.cat).toLowerCase().includes(seek.toLowerCase()):cat==='全部'||own[x.id]===cat;$('body').querySelector(`[data-a="${x.id}"]`).hidden=!on;n+=on});
  $('body').querySelectorAll('.acat').forEach(e=>e.hidden=!e.querySelector('.ang:not([hidden])'));
  $('none').hidden=!!n;
 }
 function drawAngels(p){
- const a=p.angels.find(x=>p.id+'-'+x.id===location.hash.slice(1)),key=p.id+(a?a.id+zyOn:'list');
+ const a=p.angels.find(x=>p.id+'-'+x.id===location.hash.slice(1)),key=p.id+(a?a.id+zyOn:'list'+rev);
+ const gs=angelG(p).filter(g=>g[1].length);if(cat!=='全部'&&!gs.some(g=>g[0]===cat))cat='全部';
  $('view').hidden=true;$('tools').hidden=!a;
  const c=a&&a.cat!=='守護'?'#4a6970':'#2f4858';$('page').style.setProperty('--c',c);
  $('pt').textContent=a?`大天使${a.name}`:'我現在需要幫忙的是';
- $('steps').innerHTML=a?'<button data-list>回全部天使</button>':['全部',...Object.keys(CATS)].map(x=>`<button data-cat="${x}"${x===cat?' aria-current="true"':''}>${x}</button>`).join('');
+ $('steps').innerHTML=a?'<button data-list>回全部天使</button>':['全部',...gs.map(g=>g[0])].map(x=>`<button data-cat="${x}"${x===cat?' aria-current="true"':''}>${x}</button>`).join('');
  if($('body').dataset.key===key){if(!a)sift(p);return}
  $('body').dataset.key=key;
  $('body').innerHTML=a?`<div class="abig">${svg(a.ic)}</div>${sayBtn(a)}<h2>${a.need}</h2><ul class="tags">${a.more.split('、').map(t=>`<li>${t}</li>`).join('')}</ul><p class="how">${a.how}</p>${a.text?a.text.split('\n').map(line).join(''):'<p class="wait">這位天使的祈禱文還沒放進來</p>'}`
-  :`<input id="find" type="search" aria-label="輸入需要找天使" placeholder="輸入需要，例如：考試、孩子、修理" autocomplete="off">${Object.keys(CATS).map(t=>`<section class="acat" data-t="${t}" style="--c:${CATS[t]}"><h3>${t}</h3><div class="angels">${p.angels.filter(x=>x.cat===t).map(x=>`<div class="ang" data-a="${x.id}"><a href="#${p.id}-${x.id}">${svg(x.ic)}<b>${ph(x.need)}</b><i>${x.name}</i></a>${sayBtn(x)}</div>`).join('')}</div></section>`).join('')}<p class="wait" id="none" hidden>沒有找到，換個簡單的詞試試</p>`;
+  :`<div class="find"><input id="find" type="search" aria-label="輸入需要找天使" placeholder="輸入需要，例如：考試、孩子" autocomplete="off"><button class="sortb" data-sort="angel">排序</button></div>${gs.map(([t,a])=>`<section class="acat" data-t="${t}"><h3>${t}</h3><div class="angels">${a.map(x=>`<div class="ang" data-a="${x.id}" style="--c:${CATS[x.cat]}"><a href="#${p.id}-${x.id}">${svg(x.ic)}<b>${ph(x.need)}</b><i>${x.name}</i></a>${sayBtn(x)}</div>`).join('')}</div></section>`).join('')}<p class="wait" id="none" hidden>沒有找到，換個簡單的詞試試</p>`;
  if(!a){$('find').value=seek;$('find').oninput=e=>{seek=e.target.value.trim();sift(p)};sift(p)}
  fillIn();
 }
@@ -493,7 +519,10 @@ const zyOf=t=>{const o=[];for(let i=0;i<t.length;){const k=[3,2].map(n=>t.substr
 const mark1=(c,z)=>{if(!z)return c;const t=z.match(/[ˊˇˋ]$/)?.[0]||'',lt=z[0]==='˙',b=z.replace(/[ˊˇˋ˙]/g,'');return`<span class="zy">${c}<i aria-hidden="true">${lt?'<em class="lt">˙</em>':''}${[...b].map((x,i)=>`<em>${x}${t&&i===b.length-1?`<sup>${t}</sup>`:''}</em>`).join('')}</i></span>`};
 const read=t=>zyOn?(z=>[...t].map((c,i)=>mark1(c,z[i])).join(''))(zyOf(t)):t;
 const line=l=>!l?'<div class="gap"></div>':l.startsWith('# ')?`<h3>${l.slice(2)}</h3>`:`<p>${l.split(/(?<=[。，；、])|\s+/).filter(Boolean).map(w=>`<span class="w">${w.split(/(\{\w+\})/).map(x=>x[0]==='{'?field(x.slice(1,-1)):read(x)).join('')}</span>`).join('')}</p>`;
-const sec=q=>`${q.bare?`<div class="abig">${svg(q.ic)}</div>`:`<h2>${q.h}</h2>`}${q.more?`<p class="how">${q.more}</p>`:''}${q.opts?`<div class="opts" role="group" aria-label="選擇遍數">${q.opts.map(v=>`<button data-n="${v}" data-h="${q.h}" aria-pressed="${v===q.n}">${v} 遍</button>`).join('')}</div>`:`<small>${q.n>1?`唸 ${q.n} 遍`:''}</small>`}${q.text.split('\n').map(line).join('')}${q.alt?`<p class="alt">${q.alt}</p>`:''}`;
+// 用「# 小標」分段的內容，可以照自訂順序重排
+const parts=q=>q.text.split(/^(?=# )/m).map(t=>({id:t.split('\n')[0].slice(2),text:t.replace(/\n$/,'')}));
+const txt=q=>q.sort?ord(parts(q),q.sort).map(x=>x.text).join('\n'):q.text;
+const sec=q=>`${q.bare?`<div class="abig">${svg(q.ic)}</div>`:`<h2>${q.h}</h2>`}${q.more?`<p class="how">${q.more}</p>`:''}${q.opts?`<div class="opts" role="group" aria-label="選擇遍數">${q.opts.map(v=>`<button data-n="${v}" data-h="${q.h}" aria-pressed="${v===q.n}">${v} 遍</button>`).join('')}</div>`:`<small>${q.n>1?`唸 ${q.n} 遍`:''}</small>`}${q.sort?`<button class="sortb" data-sort="${q.sort}">調整順序</button>`:''}${txt(q).split('\n').map(line).join('')}${q.alt?`<p class="alt">${q.alt}</p>`:''}`;
 // 把手機裡記住的名字帶進欄位
 const fillIn=()=>{
   const inp=[...$('body').querySelectorAll('input[data-f]')];
@@ -529,8 +558,9 @@ function drawAffirm(p){
  reading='';$('steps').innerHTML='';
  const card=(x,k)=>`<button class="pic t${k%4}" data-read="${esc(x.id)}">${svg(ART[k%ART.length])}<b>${esc(x.say)}</b><span>${num(x)>=x.n?'今天已唸':x.n>1?`唸 ${x.n} 遍`:esc(x.when)}</span></button>`;
  let k=0;
- $('body').innerHTML='<div class="day5">'+AFFIRM.map(x=>{const v=num(x),ok=v>=x.n;return`<div><section>${says(x)}<p class="wh">${esc(x.when)} ${x.n} 遍</p><p class="wh ef">${esc(x.more)}</p></section><button data-tap="${x.id}" class="${ok?'ok':''}" aria-label="${ok?x.say+'唸完了，點一下重新算':`${x.say}，已唸 ${v} 遍，共 ${x.n} 遍`}">${ok?svg('<path d="M12 34l14 14 26-30"/>'):`<b>${v}</b>/${x.n}`}</button></div>`}).join('')+'</div>'
+ $('body').innerHTML='<div class="day5">'+ord(AFFIRM,'daily').map(x=>{const v=num(x),ok=v>=x.n;return`<div><section>${says(x)}<p class="wh">${esc(x.when)} ${x.n} 遍</p><p class="wh ef">${esc(x.more)}</p></section><button data-tap="${x.id}" class="${ok?'ok':''}" aria-label="${ok?x.say+'唸完了，點一下重新算':`${x.say}，已唸 ${v} 遍，共 ${x.n} 遍`}">${ok?svg('<path d="M12 34l14 14 26-30"/>'):`<b>${v}</b>/${x.n}`}</button></div>`}).join('')+'</div><button class="sortb" data-sort="daily" style="margin-top:6px">調整順序</button>'
   +[...new Set(mine.map(x=>x.g))].map(g=>`<h3>${esc(g===DAILY?'我加的每天必唸':g)}</h3><div class="pics">${mine.filter(x=>x.g===g).map(x=>card(x,k++)).join('')}</div>`).join('')
+  +(mine.length>1?'<button class="sortb" data-sort="mine" style="margin-top:10px">調整圖卡順序</button>':'')
   +`<button class="newpic" data-new>新增正向文</button>
   <details class="bk"><summary>備份與還原</summary><p>你新增的內容只存在這支手機的這個 app。換手機或換網址前，先複製備份，到新的地方貼上還原。</p><button data-copy>複製備份</button><textarea id="bktext" rows="4" aria-label="備份文字" placeholder="把備份文字貼在這裡"></textarea><button data-restore>還原</button><p role="status" id="bkmsg">${esc(note)}</p></details>`;
  if(note)$('body').querySelector('.bk').open=true;note='';
@@ -574,11 +604,11 @@ function affirmClick(b){
 function drawList(p,d){
  $('view').hidden=$('tools').hidden=true;$('steps').innerHTML='';
  $('body').classList.remove('empty');$('body').dataset.key='list';
- $('body').innerHTML='<div class="rows">'+PAGES.filter(x=>x.parent===p.id).map(x=>`<a href="#${x.id}">${svg(x.icon)}<b>${x.title}</b><span>${x.more}</span>${d.includes(x.id)?'<i>今天已唸</i>':''}</a>`).join('')+'</div>';
+ $('body').innerHTML='<div class="rows">'+ord(PAGES.filter(x=>x.parent===p.id),'more').map(x=>`<a href="#${x.id}">${svg(x.icon)}<b>${x.title}</b><span>${x.more}</span>${d.includes(x.id)?'<i>今天已唸</i>':''}</a>`).join('')+'</div><button class="sortb" data-sort="more" style="margin-top:14px">調整順序</button>';
 }
 // 首頁的外部連結按鈕
 const OUT='<path d="M20 12h32v32M52 12 12 52"/>';
-const LINKS=[{title:'拜拜基本款',url:'https://paipai.blog/zh',icon:'<path d="M12 36h40l-4 16H16ZM18 52v5M46 52v5M9 36h46M24 36V20M32 36V16M40 36V20M24 14c-3-3 3-5 0-9M32 10c-3-3 3-4 0-8M40 14c-3-3 3-5 0-9"/>'}];
+const LINKS=[{id:'paipai',title:'拜拜基本款',url:'https://paipai.blog/zh',icon:'<path d="M12 36h40l-4 16H16ZM18 52v5M46 52v5M9 36h46M24 36V20M32 36V16M40 36V20M24 14c-3-3 3-5 0-9M32 10c-3-3 3-4 0-8M40 14c-3-3 3-5 0-9"/>'}];
 // 今天的農民曆：手機自己算，每天自動換；點了開 Go日曆 當天的頁面
 const TW={"进人口":"進人口","动土":"動土","上梁":"上樑","安门":"安門","造仓":"造倉","补垣":"補垣","教牛马":"教牛馬","订盟":"訂盟","纳采":"納采","造车器":"造車器","开市":"開市","会亲友":"會親友","安机械":"安機械","栽种":"栽種","纳畜":"納畜","盖屋":"蓋屋","开光":"開光","竖柱":"豎柱","造桥":"造橋","入殓":"入殮","启钻":"啟鑽","修坟":"修墳","纳财":"納財","开池":"開池","取渔":"取漁","修饰垣墙":"修飾垣牆","平治道涂":"平治道塗","馀事勿取":"餘事勿取","牧养":"牧養","开厕":"開廁","坏垣":"壞垣","针灸":"針灸","塑绘":"塑繪","理发":"理髮","谢土":"謝土","畋猎":"畋獵","斋醮":"齋醮","入学":"入學","问名":"問名","开仓":"開倉","出货财":"出貨財","挂匾":"掛匾","结网":"結網","雇佣":"僱傭","合帐":"合帳","经络":"經絡","作梁":"作樑","求医":"求醫","开生坟":"開生墳","合寿木":"合壽木","置产":"置產","扫舍":"掃舍","筑堤":"築堤","架马":"架馬","诸事不宜":"諸事不宜","开柱眼":"開柱眼","纳婿":"納婿","造庙":"造廟","修门":"修門","断蚁":"斷蟻","归岫":"歸岫","开渠":"開渠","归宁":"歸寧","习艺":"習藝","无":"無"};
 const SKIP=["入殓", "破土", "修坟", "立碑", "安葬", "启钻", "移柩", "除服", "成服", "开生坟", "合寿木", "无"];  // 喪葬類不放在首頁
@@ -594,13 +624,54 @@ function drawAlm(){
  }catch{$('alm').hidden=true}
 }
 setInterval(()=>{if(!document.hidden&&almDay&&almDay!==today()&&cur()<0)draw()},30000);  // 開著跨過午夜也會換
+const homeAll=()=>ord([...TOP,...LINKS],'home');
+// ---- 拖拉排序：gs=[{name,hint,items:[{id,label,sub,icon}]}]，save 收到各組的 id
+const SORTS={
+ angel:()=>({t:'天使順序',gs:angelG(PAGES.find(p=>p.angels)).map(([n,a])=>({name:n,hint:n===FAV?'把最常找的天使拖到這裡，會排在最前面':'這一區目前沒有天使',items:a.map(x=>({id:x.id,label:x.need,sub:x.name+' '+x.en,icon:x.ic}))})),save:o=>{sorts.angel=o}}),
+ dedicate:()=>{const q=PAGES.flatMap(p=>p.steps).find(x=>x.sort==='dedicate');return{t:'迴向文順序',gs:[{items:ord(parts(q),'dedicate').map(x=>({id:x.id,label:x.id}))}]}},
+ more:()=>({t:'其他經文順序',gs:[{items:ord(PAGES.filter(x=>x.parent==='more'),'more').map(x=>({id:x.id,label:x.title,icon:x.icon}))}]}),
+ daily:()=>({t:'每天必唸順序',gs:[{items:ord(AFFIRM,'daily').map(x=>({id:x.id,label:x.say,sub:x.when}))}]}),
+ home:()=>({t:'首頁按鈕順序',gs:[{items:homeAll().map(x=>({id:x.id,label:x.card||x.title,icon:x.icon}))}]}),
+ mine:()=>({t:'圖卡順序',noreset:true,gs:[...new Set(mine.map(x=>x.g))].map(g=>({name:g,hint:'這一類已經沒有圖卡，按完成後會消失',items:mine.filter(x=>x.g===g).map(x=>({id:x.id,label:esc(x.say.split('\n')[0]),sub:`${x.n} 遍`}))})),
+  save:(o,gs)=>{mine=gs.flatMap(([g,a])=>a.map(id=>({...mine.find(x=>x.id===id),g})));put('zaoke-my',mine)}})
+};
+function openSort(key){
+ const back=document.activeElement,box=document.createElement('div');box.id='sorter';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');document.body.append(box);
+ let def;
+ const show=()=>{def=SORTS[key]();
+  box.innerHTML=`<header><div><h2>${def.t}</h2>${def.noreset?'':'<button id="sreset">恢復原本</button>'}<button id="sdone">完成</button></div><p>按住右邊的把手，上下拖拉。</p></header><div id="sbox"><div id="slist">`+def.gs.map(g=>(g.name?`<div class="sg open" data-g="${esc(g.name)}" data-hint="${g.hint||''}">${esc(g.name)}</div>`:'')+g.items.map(x=>`<div class="sr" data-id="${esc(x.id)}">${x.icon?svg(x.icon):''}<span>${x.label}${x.sub?`<small>${x.sub}</small>`:''}</span><button aria-label="移動 ${x.label}，可用上下鍵">${svg('<path d="M12 20h40M12 32h40M12 44h40"/>')}</button></div>`).join('')).join('')+'</div></div>'};
+ const save=()=>{const gs=[];let c=null;for(const e of $('slist').children){if(e.dataset.g!=null){c=[e.dataset.g,[]];gs.push(c)}else{if(!c){c=['',[]];gs.push(c)}c[1].push(e.dataset.id)}}
+  if(def.save)def.save(Object.fromEntries(gs),gs);else sorts[key]=gs[0][1];put('zaoke-sort',sorts);rev++};
+ const close=()=>{box.remove();removeEventListener('hashchange',close);draw();back?.isConnected&&back.focus?.()};
+ const first=()=>$('slist').firstElementChild,top=(row,e)=>e&&!(e===first()&&e.dataset.g!=null);  // 不能拖到第一個分區標題上面
+ show();$('sdone').focus();addEventListener('hashchange',close);
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='sdone')close();if(b.id==='sreset'){delete sorts[key];put('zaoke-sort',sorts);rev++;show()}};
+ box.onkeydown=e=>{if(e.key==='Escape'){close();return}
+  const row=e.target.closest?.('.sr');if(!row||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();
+  const p=row.previousElementSibling,n=row.nextElementSibling;
+  if(e.key==='ArrowUp'&&top(row,p))p.before(row);else if(e.key==='ArrowDown'&&n)n.after(row);else return;e.target.focus();row.scrollIntoView({block:'nearest'});save()};
+ box.onpointerdown=e=>{
+  const h=e.target.closest('.sr button');if(!h||e.button)return;e.preventDefault();
+  const row=h.closest('.sr'),L=$('slist'),B=$('sbox');let y=e.clientY,on=true;const grab=y-row.getBoundingClientRect().top;
+  row.classList.add('drag');h.setPointerCapture(e.pointerId);
+  const place=()=>{
+   const want=y-grab-L.getBoundingClientRect().top,mid=want+row.offsetHeight/2;
+   for(let k=0;k<40;k++){const p=row.previousElementSibling,n=row.nextElementSibling;
+    if(top(row,p)&&mid<p.offsetTop+p.offsetHeight/2)row.after(p);else if(n&&mid>n.offsetTop+n.offsetHeight/2)row.before(n);else break}  // 只移動旁邊的列，被抓住的列不離開畫面，手指才不會脫手
+   row.style.transform=`translateY(${want-row.offsetTop}px)`};
+  const roll=()=>{if(!on)return;const b=B.getBoundingClientRect(),d=y<b.top+60?y-b.top-60:y>b.bottom-60?y-b.bottom+60:0;if(d){B.scrollTop+=Math.max(-14,Math.min(14,d/4));place()}requestAnimationFrame(roll)};
+  const end=()=>{if(!on)return;on=false;row.classList.remove('drag');row.style.transform='';h.onpointermove=h.onpointerup=h.onpointercancel=h.onlostpointercapture=null;save()};
+  h.onpointermove=v=>{y=v.clientY;place()};h.onpointerup=h.onpointercancel=h.onlostpointercapture=end;roll()};
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(b){e.stopPropagation();openSort(b.dataset.sort)}},true);
 function draw(){
  $('zy').setAttribute('aria-pressed',zyOn);const i=cur(),p=PAGES[i],d=ids(),n=READY.filter(x=>d.includes(x.id)).length;
- $('tabs').innerHTML=[{id:'home',tab:'首頁',color:'#2f4858',icon:HOME},...TOP].map(x=>`<a href="#${x.id}" style="--c:${x.color}"${(p?p.parent||p.id:'home')===x.id?' aria-current="page"':''}>${svg(x.icon)}${x.tab}</a>`).join('');
+ $('tabs').innerHTML=[{id:'home',tab:'首頁',color:'#2f4858',icon:HOME},...ord([...TOP,...LINKS],'home').filter(x=>x.tab)].map(x=>`<a href="#${x.id}" style="--c:${x.color}"${(p?p.parent||p.id:'home')===x.id?' aria-current="page"':''}>${svg(x.icon)}${x.tab}</a>`).join('');
  $('home').hidden=!!p;$('page').hidden=!p;$('bar').hidden=!p?.steps.length||all(p);
  if(!p){
-  $('day').textContent=new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})+'　'+(n===READY.length?'今天的早課都唸完了':`今天唸完 ${n} / ${READY.length}`);
-  $('cards').innerHTML=TOP.map(x=>{const ok=d.includes(x.id);return`<a class="card${ok?' ok':''}" href="#${x.id}">${svg(x.icon)}<h2>${x.card||x.title}</h2>${svg(ok?'<path d="M8 34l16 16 32-36"/>':'<path d="M22 8l24 24-24 24"/>').replace('aria-hidden="true"',ok?'role="img" aria-label="今天已唸完"':'aria-hidden="true"')}</a>`}).join('')+LINKS.map(x=>`<a class="card" href="${x.url}" target="_blank" rel="noopener">${svg(x.icon)}<h2>${x.title}</h2>${svg(OUT)}</a>`).join('');
+  $('day').innerHTML=new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})+'　'+(n===READY.length?'今天的早課都唸完了':`今天唸完 ${n} / ${READY.length}`)+'<button class="sortb" id="hs" data-sort="home">排序</button>';
+  $('cards').innerHTML=homeAll().map(x=>{if(x.url)return`<a class="card" href="${x.url}" target="_blank" rel="noopener">${svg(x.icon)}<h2>${x.title}</h2>${svg(OUT)}</a>`;
+   const ok=d.includes(x.id);return`<a class="card${ok?' ok':''}" href="#${x.id}">${svg(x.icon)}<h2>${x.card||x.title}</h2>${svg(ok?'<path d="M8 34l16 16 32-36"/>':'<path d="M22 8l24 24-24 24"/>').replace('aria-hidden="true"',ok?'role="img" aria-label="今天已唸完"':'aria-hidden="true"')}</a>`}).join('');
   drawAlm();
   return}
  for(const e of['page','bar'])$(e).style.setProperty('--c',p.color);
@@ -614,7 +685,7 @@ function draw(){
  if(!p.steps.length){$('body').dataset.key='';$('steps').innerHTML='';$('body').textContent='這一頁的內容還沒放進來';return}
  const r=st(p),q=p.steps[r.s],c=r.c[r.s],nx=p.steps[r.s+1],ok=d.includes(p.id)&&r.c.every((v,k)=>v>=p.steps[k].n);
  $('steps').innerHTML=p.parent?'<button data-list>回經文清單</button>':p.steps.map((x,k)=>`<button data-k="${k}"${k===r.s&&!all(p)?' aria-current="step"':''}>${x.tab}</button>`).join('');
- const key=p.id+(all(p)?'all':r.s)+'-'+zyOn+p.steps.map(x=>x.n);
+ const key=p.id+(all(p)?'all':r.s)+'-'+zyOn+rev+p.steps.map(x=>x.n);
  if($('body').dataset.key!==key){
   $('body').dataset.key=key;
   $('body').innerHTML=all(p)?p.steps.map((x,k)=>`<section id="sec${k}">${sec(x)}${x.n>1?`<div class="cnt"><button data-sub="${k}">退一遍</button><button class="add" data-add="${k}"></button></div>`:''}</section>`).join('')+'<button class="fin" id="fin"></button>':sec(q);
