@@ -675,8 +675,19 @@ document.addEventListener('visibilitychange',()=>document.hidden||draw());
 draw();
 }
 </script>
+<style>#upd{position:fixed;left:16px;right:16px;bottom:calc(180px + env(safe-area-inset-bottom,0px));z-index:9;max-width:420px;margin:auto;min-height:54px;border-radius:16px;background:#2f4858;color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 24px #0005}</style>
+<button id="upd" hidden>有新版本，點一下更新</button>
 <script>
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+// 自動更新：每次打開或切回 app 都檢查；在首頁直接換新版，唸到一半則顯示按鈕讓使用者自己按
+if('serviceWorker' in navigator){
+ const had=!!navigator.serviceWorker.controller,b=document.getElementById('upd');let reg,done=false;
+ b.onclick=()=>location.reload();
+ const check=()=>{if(reg&&!document.hidden&&navigator.onLine)reg.update().catch(()=>{})};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;
+  if(['','#home'].includes(location.hash))location.reload();else b.hidden=false});
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}));
+ document.addEventListener('visibilitychange',check);addEventListener('online',check);
+}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
 </body>
